@@ -226,10 +226,10 @@
 {#if running}
   <div class="nl-strip" id="nl-strip">
     <button type="button" class="nl-open" onclick={() => (open = true)} aria-label={t('Listening, {what}. Show the meter.', { what: view.headline })}>
-      <span class="lp-dot" class:is-off={listening.status !== 'live'} aria-hidden="true"></span>
+      <span class="lp-dot" class:is-off={listening.status !== 'live' || listening.cutOff} aria-hidden="true"></span>
       <span class="nl-text">
         <span class="nl-headline">{view.headline}</span>
-        <span class="nl-sub lp-num">{clock(listening.clockS)} · {logging ? t('Logging') : listening.linkText}{listening.recording === 'on' ? ` · ${tc('now', 'Recording')}` : ''}</span>
+        <span class="nl-sub lp-num">{clock(listening.clockS)} · {logging && !listening.cutOff ? t('Logging') : listening.linkText}{listening.recording === 'on' ? ` · ${tc('now', 'Recording')}` : ''}</span>
       </span>
     </button>
     {#if view.canEndSet}
@@ -251,7 +251,7 @@
 
     {#if !running}
       {#if listening.error}<p class="lp-error" role="alert" id="nl-error">{listening.error}</p>{/if}
-      <p class="lp-note">{t("Ceol's server does the listening. Keep this page open and the screen on.")}</p>
+      <p class="lp-note">{t("Ceol's server does the listening. Keep this page open and on screen: switching to another app can cut off the microphone.")}</p>
       {#if canRecord && canLog}
         <label class="nl-option">
           <input type="checkbox" id="nl-record" bind:checked={recordNight} />

@@ -25,6 +25,10 @@ export class Listening {
   phase = $state('idle') // idle | starting | running
   status = $state('idle') // the link's: connecting | live | reconnecting | refused | stopped
   error = $state('')
+  // the microphone: heard, or cut off ('muted' | 'ended' | 'silent'), or 'tap' (a
+  // tap on the page brings it back). Android cuts it off when the page goes to the
+  // background; capture.js stops the clock and sends nothing until it is back.
+  cutOff = $state(null)
   clockS = $state(0)
   backlogS = $state(0)
   lagS = $state(0)
@@ -79,7 +83,11 @@ export class Listening {
     })
     this.link = link
     try {
-      this.capture = await startCapture({ source: 'mic', onChunk: (offset, pcm) => link.push(offset, pcm) })
+      this.capture = await startCapture({
+        source: 'mic',
+        onChunk: (offset, pcm) => link.push(offset, pcm),
+        onHearing: (hearing, why) => (this.cutOff = hearing ? null : why),
+      })
     } catch (e) {
       this.error =
         e && e.name === 'NotAllowedError'
@@ -114,6 +122,7 @@ export class Listening {
     this.capture = null
     this.clockS = 0
     this.backlogS = 0
+    this.cutOff = null
     this.meter = new Meter()
     this.status = 'idle'
     this.recording = 'off'
@@ -135,8 +144,15 @@ export class Listening {
     this.version++
   }
 
-  /** What the status line says about the link. */
+  /** Whether the status line is a warning. */
+  get warn() {
+    return this.cutOff != null || this.status === 'reconnecting' || this.status === 'refused'
+  }
+
+  /** What the status line says about the microphone and the link. */
   get linkText() {
+    if (this.cutOff === 'tap') return t('Not hearing: tap the screen to turn the microphone back on')
+    if (this.cutOff) return t('Not hearing: the microphone was cut off. Keep Ceol on screen.')
     if (this.status === 'connecting') return t('Connecting to the listener…')
     if (this.status === 'reconnecting') return t('Reconnecting to the listener…')
     if (this.status === 'refused') return t('Not allowed to listen')

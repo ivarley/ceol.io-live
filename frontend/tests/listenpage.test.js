@@ -219,6 +219,25 @@ describe('the Listen page', () => {
     expect(container.querySelector('#lp-start')).toBeTruthy()
   })
 
+  it('says so when the microphone is cut off, and when it is back', async () => {
+    let onHearing
+    startCapture.mockImplementationOnce(async (o) => {
+      onHearing = o.onHearing
+      return { captured: () => 0, stop: async () => {}, sampleRate: 48000 }
+    })
+    const { container } = await startAndHear({})
+    const line = () => container.querySelector('#lp-link')
+    expect(line().textContent).toBe('Listening')
+    onHearing(false, 'muted')
+    await waitFor(() => expect(line().textContent).toContain('the microphone was cut off'))
+    expect(line().classList.contains('lp-warn')).toBe(true)
+    onHearing(false, 'tap')
+    await waitFor(() => expect(line().textContent).toContain('tap the screen'))
+    onHearing(true)
+    await waitFor(() => expect(line().textContent).toBe('Listening'))
+    expect(line().classList.contains('lp-warn')).toBe(false)
+  })
+
   it('shows the candidates and sends a tap when one is chosen', async () => {
     const { container } = await startAndHear({}, st(4000, [tune(1, 0.6), tune(2, 0.3)]))
     await waitFor(() => expect(container.querySelectorAll('.lp-row')).toHaveLength(2))

@@ -52,13 +52,13 @@
 </script>
 
 <div class="lp-status">
-  <span class="lp-dot" class:is-off={listening.status !== 'live'} aria-hidden="true"></span>
+  <span class="lp-dot" class:is-off={listening.status !== 'live' || listening.cutOff} aria-hidden="true"></span>
   <span class="lp-num">{clock(listening.clockS)}</span>
   {#if view.state && view.state.tuneness != null}
     <span class="lp-tuneness">{t('sounds like a tune {n}%', { n: Math.round(view.state.tuneness * 100) })}</span>
   {/if}
 </div>
-<p class="lp-linktext" class:lp-warn={listening.status === 'reconnecting' || listening.status === 'refused'} id="lp-link">{listening.linkText}</p>
+<p class="lp-linktext" class:lp-warn={listening.warn} id="lp-link">{listening.linkText}</p>
 {#if listening.error}<p class="lp-error" role="alert">{listening.error}</p>{/if}
 
 <div class="lp-meter" id="lp-meter" data-showing={view.showing}>

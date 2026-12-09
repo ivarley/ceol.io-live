@@ -255,10 +255,6 @@
     "ga": "Abair liom cén fonn atá á sheinm. Ní logáiltear aon rud mura ndeir tú é.",
     "review": true
   },
-  "Ceol's server does the listening. Keep this page open and the screen on.": {
-    "ga": "Is é Freastalaí Ceol a dhéanann an éisteacht. Coinnigh an leathanach seo oscailte agus an scáileán ar siúl.",
-    "review": true
-  },
   "Ceol needs the microphone to listen. Allow it in your browser’s settings for this site.": {
     "ga": "Teastaíonn an micreafón ó Ceol chun éisteacht. Ceadaigh é i socruithe do bhrabhsálaí don suíomh seo.",
     "review": true
@@ -475,6 +471,30 @@
   },
   "Logged to the night, not checked yet": {
     "ga": "Logáilte don oíche, gan seiceáil fós",
+    "review": true
+  },
+  "Ceol's server does the listening. Keep this page open and on screen: switching to another app can cut off the microphone.": {
+    "ga": "Is é Freastalaí Ceol a dhéanann an éisteacht. Coinnigh an leathanach seo oscailte agus ar an scáileán: má athraíonn tú chuig aip eile, d'fhéadfadh an micreafón a bheith gearrtha.",
+    "review": true
+  },
+  "Not hearing: tap the screen to turn the microphone back on": {
+    "ga": "Gan éisteacht: tapáil an scáileán chun an micreafón a chur ar siúl arís",
+    "review": true
+  },
+  "Not hearing: the microphone was cut off. Keep Ceol on screen.": {
+    "ga": "Gan éisteacht: gearradh an micreafón. Coinnigh Ceol ar an scáileán.",
+    "review": true
+  },
+  "Asked for the microphone again.": {
+    "ga": "Iarradh an micreafón arís.",
+    "review": true
+  },
+  "Couldn't get the microphone back: {error}": {
+    "ga": "Níorbh fhéidir an micreafón a fháil ar ais: {error}",
+    "review": true
+  },
+  "Nothing but silence from the microphone. Was it cut off?": {
+    "ga": "Ciúnas amháin ón micreafón. Ar gearradh é?",
     "review": true
   }
 }

@@ -5,7 +5,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { Resampler, toInt16 } from '../src/listentest/resample.js'
 import { ListenLink, frame, SAMPLE_RATE } from '../src/listentest/link.js'
-import { placeChunk } from '../src/listentest/capture.js'
+import { placeChunk, SilenceWatch } from '../src/listentest/capture.js'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import App from '../src/listentest/App.svelte'
 
@@ -104,6 +104,29 @@ describe('toInt16 and frame', () => {
     expect(v.getBigUint64(0, true)).toBe(70000n)
     expect(v.getInt16(8, true)).toBe(1)
     expect(v.getInt16(10, true)).toBe(-2)
+  })
+})
+
+describe('SilenceWatch: a microphone cut off', () => {
+  it('hears a quiet room, which is never exact zeros', () => {
+    const w = new SilenceWatch(48000, 2)
+    const quiet = new Float32Array(4096).fill(0.0001)
+    for (let i = 0; i < 100; i++) expect(w.chunk(quiet)).toBe(true)
+  })
+
+  it('is cut off after more than two seconds of exact zeros, and hears again with the first sound', () => {
+    const w = new SilenceWatch(48000, 2)
+    const zeros = new Float32Array(4096)
+    let n = 0
+    while (w.chunk(zeros)) n++
+    expect(n * 4096).toBeLessThanOrEqual(2 * 48000)
+    expect((n + 1) * 4096).toBeGreaterThan(2 * 48000)
+    expect(w.sound).toBe(false)
+    const one = new Float32Array(4096)
+    one[100] = 0.01
+    expect(w.chunk(one)).toBe(true)
+    expect(w.sound).toBe(true)
+    expect(w.chunk(zeros)).toBe(true) // a new run starts
   })
 })
 

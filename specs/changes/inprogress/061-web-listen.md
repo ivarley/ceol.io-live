@@ -128,6 +128,17 @@ without a restart.
   The page logs every page hide and show, freeze and resume, audio context
   change, microphone mute, wake lock loss, gap and reconnect, with a Copy button,
   so a night's log can be brought back from the table.
+- **A microphone cut off**: a phone can take the microphone away while the page
+  listens on (Android does when the app goes to the background; first seen at a
+  real session, December 2026: the clock ran on, nothing was logged). The audio
+  keeps coming, as silence. So the capture watches for it: the track muted or
+  ended, or more than 2 s of exact zeros (a live microphone never gives them).
+  While cut off nothing is sent and the clock stands still; the audio that comes
+  back is placed by the wall clock, so the gap goes as a skip. When the page is
+  shown again (after a second's grace for the browser to hand it back) it asks
+  for the microphone afresh; if that needs a tap, the next tap on the page does
+  it. The status line on the Listen page and the night's strip says "Not
+  hearing", and the note before starting says to keep Ceol on screen.
 - **Checked** with the service running locally and a non-admin with the right:
   three minutes of night 137 named The Roaring Barmaid at 100%, answered 0.5 s
   behind the audio; a socket cut at 0:20 reconnected in a second and the service
