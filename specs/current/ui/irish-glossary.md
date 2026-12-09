@@ -142,6 +142,8 @@ Drafted for words the first round didn't cover, and already used in the interfac
 | deactivated / reactivated | díghníomhachtaithe / athghníomhachtaíodh | |
 | parent place | máthairláthair | E.g. Austin is the parent of Round Rock. Changed in review (2026-10-17), following "láthair". |
 | metro | cathair | A metro area grouping towns. |
+| region (a state or county holding towns) | réigiún | Spec 062: Texas, Co. Clare. The place kind above a town or metro. "stát" for a US state where the sentence names one. |
+| score (a tune's ranking in a place) | scór | Spec 062. |
 | recording segment | mír | One tune's stretch of a recording. |
 | timestamp | stampa ama | |
 

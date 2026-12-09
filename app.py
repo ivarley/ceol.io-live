@@ -120,6 +120,12 @@ from export_routes import (
     export_session_logs,
     export_options,
 )
+from open_data_routes import (
+    get_session_tunes_open,
+    get_place_tunes,
+    get_places_open,
+    get_open_data_spec,
+)
 from build_info import BUILD_ID
 from timezone_utils import format_datetime_with_timezone, now_utc, utc_to_local
 from flask_login import current_user
@@ -143,6 +149,15 @@ class DateOrIdConverter(BaseConverter):
 
 app = Flask(__name__)
 app.url_map.converters["date_or_id"] = DateOrIdConverter
+
+
+class IsoDateConverter(BaseConverter):
+    """Matches a YYYY-MM-DD date only."""
+
+    regex = r"\d{4}-\d{2}-\d{2}"
+
+
+app.url_map.converters["isodate"] = IsoDateConverter
 
 
 # --- JSON: ISO 8601 dates, always (spec 052 A4) ---------------------------------
@@ -593,6 +608,7 @@ app.add_url_rule(
     "/help/session-tracking", "help_session_tracking", help_session_tracking
 )
 app.add_url_rule("/help/places", "help_places", help_places)
+app.add_url_rule("/help/data", "help_data", help_data)
 app.add_url_rule("/help/festivals", "help_festivals", help_festivals)
 app.add_url_rule("/help/listen", "help_listen", help_listen)
 app.add_url_rule("/help/search-by-notes", "help_search_by_notes", help_search_by_notes)
@@ -1113,6 +1129,20 @@ app.add_url_rule(
     add_session_tune,
     methods=["POST"],
 )
+# The open read API (spec 062, specs/api/open-data.yaml): additive-only.
+app.add_url_rule(
+    "/api/sessions/<path:session_path>/tunes",
+    "get_session_tunes_open",
+    get_session_tunes_open,
+    methods=["GET"],
+)
+app.add_url_rule("/api/places", "get_places_open", get_places_open, methods=["GET"])
+app.add_url_rule(
+    "/api/open-data.yaml", "get_open_data_spec", get_open_data_spec, methods=["GET"]
+)
+app.add_url_rule(
+    "/api/places/<slug>/tunes", "get_place_tunes", get_place_tunes, methods=["GET"]
+)
 app.add_url_rule(
     "/api/sessions/<path:session_path>/tunes/<int:tune_id>/aliases",
     "get_session_tune_aliases",
@@ -1219,7 +1249,9 @@ app.add_url_rule(
     methods=["POST"],
 )
 app.add_url_rule(
-    "/api/sessions/<path:session_path>/<date>/tunes",
+    # <isodate:>, not a bare <date>: a bare one matched any text and so shadowed
+    # GET /api/sessions/<path>/tunes (spec 062) as path + "date".
+    "/api/sessions/<path:session_path>/<isodate:date>/tunes",
     "get_session_tunes_ajax",
     get_session_tunes_ajax,
 )

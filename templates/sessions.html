@@ -21,6 +21,7 @@
     <script>
         window.__PAGE_DATA__ = {{ payload | tojson }};
         window.__IS_LOGGED_IN__ = {{ 'true' if is_logged_in else 'false' }};
+        window.__PLACE_TAB__ = {{ (place_tab or 'sessions') | tojson }};
     </script>
     <div id="sessions-root"></div>
 </div>

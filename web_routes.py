@@ -173,7 +173,7 @@ def db_test():
         return _page_error()
 
 
-def sessions(place=None):
+def sessions(place=None, place_tab="sessions"):
     """Sessions directory (spec 035 Step 4a): a thin shell that embeds the SAME
     payload GET /api/sessions/with-today-status returns (one serializer — they
     can't drift) and mounts the Svelte view. With `place` (a place row), the same
@@ -200,14 +200,18 @@ def sessions(place=None):
             payload=payload,
             is_logged_in=current_user.is_authenticated,
             place=payload.get("place"),
+            place_tab=place_tab,
         )
     except Exception:
         return _page_error()
 
 
-def _place_page(place):
-    """`/sessions/<town-or-metro>` (spec 055): the directory scoped to the place."""
-    return sessions(place=place)
+def _place_page(place, active_tab=None):
+    """`/sessions/<town-metro-or-region>` (spec 055): the directory scoped to the
+    place; `/sessions/<place>/tunes` opens its Tunes tab (spec 062)."""
+    return sessions(
+        place=place, place_tab="tunes" if active_tab == "tunes" else "sessions"
+    )
 
 
 def session_tunes(session_path):
@@ -329,7 +333,7 @@ def session_handler(full_path, active_tab=None, tune_id=None, person_id=None):
         return _festival_landing(resolved["place"], active_tab, tune_id, person_id)
 
     if resolved is not None and resolved["kind"] == "place":
-        return _place_page(resolved["place"])
+        return _place_page(resolved["place"], active_tab)
 
     if resolved is None:
         from app import render_error_page
@@ -972,6 +976,11 @@ def help_places():
     return render_template(localized("help_places.html"))
 
 
+def help_data():
+    """The open read API (spec 062) in plain words."""
+    return render_template(localized("help_data.html"))
+
+
 def help_festivals():
     return render_template(localized("help_festivals.html"))
 
@@ -995,6 +1004,7 @@ def help_credits():
 # Release notes months, most recent first. Single source of truth shared by
 # the index page and the per-month detail pages.
 RELEASE_NOTES_MONTHS = [
+    ("2026-12", "December 2026"),
     ("2026-11", "November 2026"),
     ("2026-10", "October 2026"),
     ("2026-07", "July 2026"),

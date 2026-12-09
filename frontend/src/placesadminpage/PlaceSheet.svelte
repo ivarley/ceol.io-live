@@ -29,13 +29,17 @@
       slug = place?.slug || ''
       area = place?.area || ''
       country = place?.country || ''
-      parentId = place?.parent ? String(place.parent.place_id) : ''
+      // A region parent is automatic (spec 062): the server keeps a top-level town
+      // under its area's region, so the picker shows "top level" for it.
+      parentId = place?.parent && !isRegionId(place.parent.place_id) ? String(place.parent.place_id) : ''
       error = ''
       saving = false
     })
   })
 
   const isFestival = $derived(place?.kind === 'festival')
+  const isRegion = $derived(place?.kind === 'region')
+  const isRegionId = (id) => places.some((p) => p.place_id === id && p.kind === 'region')
   const options = $derived(parentOptions(places, place))
   const renaming = $derived(!!place && slug.trim() && slug.trim() !== place.slug)
 
@@ -108,15 +112,17 @@
           <input id="placeCountry" type="text" bind:value={country} />
         </div>
       {/if}
+      {#if !isRegion}
       <div class="kit-field">
         <label for="placeParent">{isFestival ? t('Town') : t('Inside')}</label>
         <select id="placeParent" bind:value={parentId}>
-          {#if !isFestival}<option value="">{t('Nothing (top level)')}</option>{/if}
+          {#if !isFestival}<option value="">{t('Nothing (just its state or area)')}</option>{/if}
           {#each options as p (p.place_id)}
             <option value={String(p.place_id)}>{p.name}{p.area ? `, ${p.area}` : ''}</option>
           {/each}
         </select>
       </div>
+      {/if}
     </div>
 
     {#if renaming}

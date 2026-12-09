@@ -185,14 +185,19 @@ INSERT INTO tune (tune_id, name, tune_type, tunebook_count_cached, tunebook_coun
 -- =============================================================================
 -- PLACES (spec 055): the first segment of every session path. `sf` keeps its slug
 -- under the name "San Francisco" -- a slug need not be its name's slug. Place 5 is
--- the seeded festival's prefix (spec 056), under its town.
+-- the seeded festival's prefix (spec 056), under its town. Places 6-9 are the
+-- regions (spec 062) each top-level town sits under, as in production.
 -- =============================================================================
 
 INSERT INTO place (place_id, slug, name, kind, parent_place_id, area, country) VALUES
-(1, 'austin', 'Austin', 'place', NULL, 'Texas', 'United States'),
-(2, 'boston', 'Boston', 'place', NULL, 'Massachusetts', 'United States'),
-(3, 'chicago', 'Chicago', 'place', NULL, 'Illinois', 'United States'),
-(4, 'sf', 'San Francisco', 'place', NULL, 'California', 'United States'),
+(6, 'texas', 'Texas', 'region', NULL, 'Texas', 'United States'),
+(7, 'massachusetts', 'Massachusetts', 'region', NULL, 'Massachusetts', 'United States'),
+(8, 'illinois', 'Illinois', 'region', NULL, 'Illinois', 'United States'),
+(9, 'california', 'California', 'region', NULL, 'California', 'United States'),
+(1, 'austin', 'Austin', 'place', 6, 'Texas', 'United States'),
+(2, 'boston', 'Boston', 'place', 7, 'Massachusetts', 'United States'),
+(3, 'chicago', 'Chicago', 'place', 8, 'Illinois', 'United States'),
+(4, 'sf', 'San Francisco', 'place', 9, 'California', 'United States'),
 (5, 'hill-country-fest', 'Hill Country Trad Fest', 'festival', 1, NULL, NULL);
 
 -- =============================================================================

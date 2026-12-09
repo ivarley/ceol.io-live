@@ -1,7 +1,8 @@
 <script>
   // i18n-converted
   // The Places admin page (spec 055): every town, metro and festival prefix, with
-  // the sessions that use it. Site admins edit names and geography, set parents
+  // the sessions that use it (and, spec 062, the regions that hold the towns).
+  // Site admins edit names and geography, set parents
   // (Conroe inside Houston), add metros that have no sessions of their own, rename
   // slugs (paths move, old links redirect) and delete places nothing uses.
   import { untrack } from 'svelte'
@@ -52,11 +53,12 @@
           <td>
             {p.name}
             {#if p.kind === 'festival'}<span class="place-kind">{t('Festival')}</span>{/if}
+            {#if p.kind === 'region'}<span class="place-kind">{t('Region')}</span>{/if}
           </td>
           <td><a href="/sessions/{p.slug}" onclick={(e) => e.stopPropagation()}>/{p.slug}</a></td>
           <td>{p.parent?.name || ''}</td>
           <td>{[p.area, p.country].filter(Boolean).join(', ')}</td>
-          <td class="num">{p.kind === 'festival' ? p.paths : p.town_sessions}</td>
+          <td class="num">{p.kind === 'festival' ? p.paths : p.kind === 'region' ? '' : p.town_sessions}</td>
         </tr>
       {/each}
     </tbody>

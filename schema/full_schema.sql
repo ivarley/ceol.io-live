@@ -27,14 +27,17 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 -- -----------------------------------------------------------------------------
 -- Place table (spec 055): the first segment of every session path. A town or
--- metro (kind 'place'), or a festival prefix (kind 'festival', spec 056).
+-- metro (kind 'place'), or a festival prefix (kind 'festival', spec 056). A
+-- region (kind 'region', spec 062: a US state, an Irish county) holds towns and
+-- metros but is never a path's first segment.
 -- -----------------------------------------------------------------------------
 CREATE TABLE place (
     place_id SERIAL PRIMARY KEY,
     slug VARCHAR(100) NOT NULL UNIQUE,
     name VARCHAR(255) NOT NULL,
-    kind VARCHAR(16) NOT NULL DEFAULT 'place' CHECK (kind IN ('place', 'festival')),
-    -- A town's metro, or a festival's town. Always a kind 'place' row.
+    kind VARCHAR(16) NOT NULL DEFAULT 'place' CHECK (kind IN ('place', 'festival', 'region')),
+    -- A town's metro or region, a metro's region, or a festival's town (spec 062:
+    -- a top-level town or metro with an area always sits under its region).
     parent_place_id INTEGER REFERENCES place(place_id),
     -- thesession.org's word: a US state, an Irish county. Normalized long form.
     area VARCHAR(255),

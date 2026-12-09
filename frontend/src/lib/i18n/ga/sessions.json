@@ -1052,5 +1052,45 @@
   "Day {n}": {
     "ga": "Lá {n}",
     "review": true
+  },
+  "Couldn't load the tunes.": {
+    "ga": "Níorbh fhéidir na foinn a lódáil.",
+    "review": true
+  },
+  "No logged nights here yet.": {
+    "ga": "Níl oíche ar bith logáilte anseo fós.",
+    "review": true
+  },
+  "on {percent}% of nights": {
+    "ga": "ar {percent}% de na hoícheanta",
+    "review": true
+  },
+  "Download as CSV": {
+    "ga": "Íoslódáil mar CSV",
+    "review": true
+  },
+  "About this data": {
+    "ga": "Faoi na sonraí seo",
+    "review": true
+  },
+  "at {n} sessions": {
+    "ga": {
+      "one": "ag {n} seisiún",
+      "two": "ag {n} sheisiún",
+      "few": "ag {n} sheisiún",
+      "many": "ag {n} seisiún",
+      "other": "ag {n} seisiún"
+    },
+    "review": true
+  },
+  "Ordered by how often each tune is played at the {n} sessions here with at least {min} logged nights, each session counting the same.": {
+    "ga": {
+      "one": "In ord a mhinicí a sheinntear gach fonn ag an {n} seisiún anseo a bhfuil {min} oíche logáilte ar a laghad acu, agus gach seisiún ar comhchéim.",
+      "two": "In ord a mhinicí a sheinntear gach fonn ag an {n} sheisiún anseo a bhfuil {min} oíche logáilte ar a laghad acu, agus gach seisiún ar comhchéim.",
+      "few": "In ord a mhinicí a sheinntear gach fonn ag na {n} sheisiún anseo a bhfuil {min} oíche logáilte ar a laghad acu, agus gach seisiún ar comhchéim.",
+      "many": "In ord a mhinicí a sheinntear gach fonn ag na {n} seisiún anseo a bhfuil {min} oíche logáilte ar a laghad acu, agus gach seisiún ar comhchéim.",
+      "other": "In ord a mhinicí a sheinntear gach fonn ag na {n} seisiún anseo a bhfuil {min} oíche logáilte ar a laghad acu, agus gach seisiún ar comhchéim."
+    },
+    "review": true
   }
 }

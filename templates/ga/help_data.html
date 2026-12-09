@@ -1,0 +1,47 @@
+{% extends "help_base.html" %}
+
+{% set page_title = "Sonraí oscailte" %}
+{% set page_description = "Na foinn a sheinntear sna seisiúin in áit, do do scripteanna agus do scarbhileoga féin" %}
+{% set active_page = "data" %}
+
+{% block help_content %}
+<h1>Sonraí oscailte</h1>
+
+<p>Coinníonn Ceol taifead ar na foinn a sheinntear i ndáiríre ag seisiúin. Is féidir leat na sonraí seo a léamh i script nó iad a oscailt i scarbhileog. Níl cuntas ná eochair de dhíth ort. Níl ainm duine ar bith sna sonraí, ach seisiúin, láithreacha agus foinn.</p>
+
+<p>Tugann gach seoladh thíos JSON ar ais. Cuir <code>?format=csv</code> leis chun comhad CSV a fháil do scarbhileog. Tá na seoltaí seo seasmhach: cuirimid réimsí nua leo, ach ní bhainimid ná ní athainmnímid na réimsí atá ann. Tá an cur síos iomlán in <a href="/api/open-data.yaml"><code>open-data.yaml</code></a>.</p>
+
+<h2>Na foinn a sheinntear in áit</h2>
+
+<p>Liostaíonn <code>ceol.app/api/places/texas/tunes</code> na foinn a sheinntear ag na seisiúin i Texas, an ceann is coitianta ar dtús. Is féidir le láthair a bheith ina baile (<code>austin</code>), ina cathair leis na bailte timpeall uirthi (<code>houston</code>), nó ina stát (<code>texas</code>). Tá an liosta céanna ar chluaisín Foinn leathanach na láithreach, mar shampla <a href="/sessions/texas/tunes"><code>ceol.app/sessions/texas/tunes</code></a>.</p>
+
+<ul>
+  <li>Ní thaispeánann <code>?type=reel</code> ach cineál amháin foinn: jig, reel, slip jig, hornpipe, polka, slide, waltz, barndance, strathspey, three-two, mazurka nó march. (Tá na focail seo i mBéarla, mar is iad na luachanna a ghlacann an seoladh leo.)</li>
+  <li>Taispeánann <code>?limit=50</code> an chéad 50 fonn. Is é 1000 an t-uasmhéid.</li>
+  <li>Cuireann <code>?detail=sessions</code> leis, do gach fonn, na seisiúin a sheinneann é agus cé chomh minic. Úsáid é chun stór foinn dhá bhaile a chur i gcomparáid. Le <code>&amp;format=csv</code>, tá sraith amháin sa chomhad do gach fonn ag gach seisiún.</li>
+</ul>
+
+<h2>Ord an liosta</h2>
+
+<p>Logálann roinnt seisiún gach seachtain, agus logálann seisiúin eile anois is arís. Dá gcomhairfeadh an liosta na seinmtí, is é an seisiún is mó a logálann a shocródh an liosta. Mar sin, tá gach seisiún ar comhchéim. Do gach seisiún, aimsíonn Ceol an sciar dá oícheanta logáilte ar seinneadh fonn orthu. Ansin suimíonn sé na sciartha do na seisiúin go léir sa láthair. Seo é <code>score</code> (scór) an fhoinn. Mar shampla, ciallaíonn scór 2.4 go bhfuil an fonn chomh coitianta le fonn a sheinntear gach oíche ag dhá nó trí sheisiún.</p>
+
+<p>Ní athraíonn seisiún a bhfuil níos lú ná 5 oíche logáilte aige an t-ord. Comhairtear fós é in <code>sessions</code>, <code>nights</code> agus <code>plays</code>, arb iad na comhaireamh simplí iad.</p>
+
+<h2>Na foinn a sheinntear ag seisiún</h2>
+
+<p>Liostaíonn <code>ceol.app/api/sessions/austin/mueller/tunes</code> foinn uile seisiúin amháin, an ceann is mó a seinneadh ar dtús. Do gach fonn tugann sé líon na n-uaireanta a seinneadh é (<code>plays</code>), líon na n-oícheanta a seinneadh é (<code>nights</code>), an sciar d'oícheanta logáilte an tseisiúin (<code>share</code>), agus an uair dheireanach a seinneadh é. Oibríonn <code>?type=</code> anseo freisin.</p>
+
+<h2>Na láithreacha agus na seisiúin</h2>
+
+<p>Liostaíonn <code>ceol.app/api/places</code> gach láthair: bailte, cathracha, stáit agus féilte. Liostaíonn <code>ceol.app/api/sessions/with-today-status?place=texas</code> na seisiúin i láthair.</p>
+
+<h2>Ainmneacha na bhfonn</h2>
+
+<p>Tá <code>tune_id</code> ag gach fonn. Is é uimhir an fhoinn ar TheSession.org é: is é <code>thesession.org/tunes/1</code> Cooley's. Úsáid an <code>tune_id</code> chun liostaí a chur le chéile, ní an t-ainm. Is féidir le seisiún a ainm féin a thabhairt ar fhonn.</p>
+
+<h2>Sampla</h2>
+
+<pre><code>curl "https://ceol.app/api/places/texas/tunes?type=jig&amp;limit=20"</code></pre>
+
+<p>Má dhéanann tú rud éigin leis na sonraí seo, nó má tá rud de dhíth ort nach bhfuil iontu, inis dúinn trí <a href="/support">Teagmháil agus tacaíocht</a>.</p>
+{% endblock %}

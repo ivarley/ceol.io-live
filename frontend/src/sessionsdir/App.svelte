@@ -7,17 +7,33 @@
   // payload; a background refetch of the same API keeps it fresh.
   import { formatTime } from '../shared/format.js'
   import { untrack } from 'svelte'
-  import { SearchField, Seg, Toolbar, LoadError, t, tn } from '../lib/index.js'
+  import { SearchField, Seg, Tabs, Toolbar, LoadError, t, tn } from '../lib/index.js'
   import { parseLocalDate } from '../shared/parse.js'
   import { nightHref } from '../shared/nights.js'
   import { locationLabel } from './logic.js'
   import AddSessionSheet from '../addsession/AddSessionSheet.svelte'
+  import PlaceTunes from './PlaceTunes.svelte'
 
   let { pageData = null, isLoggedIn = false } = $props()
 
   // A place page (spec 055): /sessions/<town-or-metro> is this list scoped to the
   // place, under a heading that names it.
   const scope = untrack(() => pageData?.place || null)
+
+  // A place page has two tabs (spec 062): its Sessions, and the Tunes they play.
+  // Each is a URL (/sessions/<place> and /sessions/<place>/tunes); switching is
+  // client-side and keeps the address bar in step, so a tab can be shared.
+  const placeTabs = scope
+    ? [
+        { id: 'sessions', label: t('Sessions'), domId: 'place-tab-sessions' },
+        { id: 'tunes', label: t('Tunes'), domId: 'place-tab-tunes' },
+      ]
+    : []
+  let placeTab = $state(untrack(() => (scope && window.__PLACE_TAB__ === 'tunes' ? 'tunes' : 'sessions')))
+  function onPlaceTab(id) {
+    const path = `/sessions/${scope.slug}${id === 'tunes' ? '/tunes' : ''}`
+    window.history.replaceState({}, '', path + window.location.search)
+  }
 
   // Filter states cycle on the toggle button; logged-out users have no "My
   // Sessions"/"Visited". 'my' is member-strict (spec 033); 'visited' shows the
@@ -208,6 +224,7 @@
   </header>
 {/if}
 
+{#snippet directory()}
 <!-- The same toolbar as My Tunes and the session tabs: search, a filter panel, and
      "+" — one control shape for "a list you can narrow", wherever you meet it. -->
 <div class="filters-container">
@@ -341,5 +358,20 @@
     <a href="/add-session" onclick={openAdd}>{t('Add it!')}</a>
   {/if}
 </p>
+
+{/snippet}
+
+{#if scope}
+  <Tabs tabs={placeTabs} bind:value={placeTab} onValueChange={onPlaceTab} listId="place-tabs" paneClass="place-tabs-pane">
+    {#snippet children(active)}
+      {#if active !== 'tunes'}{@render directory()}{/if}
+      <div hidden={active !== 'tunes'}>
+        <PlaceTunes place={scope} active={active === 'tunes'} />
+      </div>
+    {/snippet}
+  </Tabs>
+{:else}
+  {@render directory()}
+{/if}
 
 <AddSessionSheet bind:open={addOpen} {addMeDefault} onCancel={clearAddParam} />

@@ -95,6 +95,7 @@ def create_admin_place():
             country,
             current_user.user_id,
         )
+        places.attach_region(cur, created, current_user.user_id)  # spec 062
         conn.commit()
         return _answer(conn, 201, place_id=created["place_id"])
     finally:

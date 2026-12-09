@@ -3186,3 +3186,118 @@ def build_export_options_payload(conn, person_id: Optional[int]) -> Dict[str, An
     finally:
         cur.close()
     return {"success": True, "my_sessions": mine, "all_sessions": everyone}
+
+
+# ---------------------------------------------------------------------------
+# The open read API (spec 062): what a session and a place play, and the places
+# ---------------------------------------------------------------------------
+
+# Place kinds that are geographies: a place page and a tune rollup take these. A
+# festival is not one (its years are sessions in a town).
+GEOGRAPHY_KINDS = ("place", "region")
+
+
+def _place_with_children(cur, place: Dict[str, Any]) -> Dict[str, Any]:
+    import places as _places
+
+    summary = _places.place_summary(cur, place)
+    cur.execute(
+        """SELECT slug, name, kind FROM place
+           WHERE parent_place_id = %s AND kind = ANY(%s)
+           ORDER BY LOWER(name)""",
+        (place["place_id"], list(GEOGRAPHY_KINDS)),
+    )
+    summary["children"] = [
+        {"slug": r[0], "name": r[1], "kind": r[2]} for r in cur.fetchall()
+    ]
+    return summary
+
+
+def build_session_tunes_payload(
+    conn, session_id: int, tune_type: Optional[str] = None
+) -> Dict[str, Any]:
+    """GET /api/sessions/<path>/tunes: a session's whole repertoire in one call."""
+    import places as _places
+    from services.place_tunes import session_tunes
+
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT path, name, place_id, session_type FROM session WHERE session_id = %s",
+        (session_id,),
+    )
+    path, name, place_id, session_type = cur.fetchone()
+    data = session_tunes(conn, session_id, tune_type)
+    return {
+        "success": True,
+        "session": {
+            "path": path,
+            "name": name,
+            "kind": "festival" if session_type == "festival" else "session",
+            "place": _places.place_summary(cur, _places.get_place(cur, place_id))
+            if place_id
+            else None,
+        },
+        "logged_nights": data["logged_nights"],
+        "tunes": data["tunes"],
+    }
+
+
+def build_place_tunes_payload(
+    conn,
+    place: Dict[str, Any],
+    tune_type: Optional[str] = None,
+    limit: int = 200,
+    detail_sessions: bool = False,
+) -> Dict[str, Any]:
+    """GET /api/places/<slug>/tunes: what the place and everything under it plays,
+    ranked with every session weighing the same (services/place_tunes.py)."""
+    from services.place_tunes import MIN_LOGGED_NIGHTS, place_tunes
+
+    data = place_tunes(conn, place["place_id"], tune_type)
+    tunes = data["tunes"][:limit]
+    if not detail_sessions:
+        tunes = [{k: v for k, v in t.items() if k != "by_session"} for t in tunes]
+    return {
+        "success": True,
+        "place": _place_with_children(conn.cursor(), place),
+        "min_logged_nights": MIN_LOGGED_NIGHTS,
+        "total_tunes": len(data["tunes"]),
+        "sessions": data["sessions"],
+        "tunes": tunes,
+    }
+
+
+def build_places_payload(conn) -> Dict[str, Any]:
+    """GET /api/places: every place, for a script that starts from the top. The
+    public subset of the admin payload: nothing only an editor needs."""
+    cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    cur.execute(
+        """
+        SELECT p.place_id, p.slug, p.name, p.kind, p.area, p.country,
+               parent.slug AS parent_slug, parent.name AS parent_name,
+               (SELECT COUNT(*) FROM place c WHERE c.parent_place_id = p.place_id) AS children,
+               (SELECT COUNT(*) FROM session s WHERE s.place_id = p.place_id) AS sessions
+        FROM place p
+        LEFT JOIN place parent ON parent.place_id = p.parent_place_id
+        ORDER BY LOWER(p.name), p.slug
+        """
+    )
+    return {
+        "success": True,
+        "places": [
+            {
+                "place_id": r["place_id"],
+                "slug": r["slug"],
+                "name": r["name"],
+                "kind": r["kind"],
+                "area": r["area"],
+                "country": r["country"],
+                "parent": {"slug": r["parent_slug"], "name": r["parent_name"]}
+                if r["parent_slug"]
+                else None,
+                "children": r["children"],
+                "sessions": r["sessions"],
+            }
+            for r in cur.fetchall()
+        ],
+    }

@@ -1,0 +1,47 @@
+{% extends "help_base.html" %}
+
+{% set page_title = "Open Data" %}
+{% set page_description = "What the sessions in a place play, for your own scripts and spreadsheets" %}
+{% set active_page = "data" %}
+
+{% block help_content %}
+<h1>Open Data</h1>
+
+<p>Ceol records what is actually played at sessions. You can read this data in a script or open it in a spreadsheet. You don't need an account or a key. The data has no names of people, only sessions, places, and tunes.</p>
+
+<p>Each address below returns JSON. Add <code>?format=csv</code> to get a CSV file for a spreadsheet. These addresses are stable: we add new fields, but we don't remove or rename the fields that are there. The full description is <a href="/api/open-data.yaml"><code>open-data.yaml</code></a>.</p>
+
+<h2>What a Place Plays</h2>
+
+<p><code>ceol.app/api/places/texas/tunes</code> lists the tunes played at the sessions in Texas, most common first. A place can be a town (<code>austin</code>), a city with the towns around it (<code>houston</code>), or a state (<code>texas</code>). The same list is on the Tunes tab of the place's page, for example <a href="/sessions/texas/tunes"><code>ceol.app/sessions/texas/tunes</code></a>.</p>
+
+<ul>
+  <li><code>?type=reel</code> shows only one type of tune: jig, reel, slip jig, hornpipe, polka, slide, waltz, barndance, strathspey, three-two, mazurka, or march.</li>
+  <li><code>?limit=50</code> shows the first 50 tunes. The maximum is 1000.</li>
+  <li><code>?detail=sessions</code> adds, for each tune, the sessions that play it and how often. Use it to compare the repertoire of two towns. With <code>&amp;format=csv</code>, the file has one row for each tune at each session.</li>
+</ul>
+
+<h2>How the List Is Ordered</h2>
+
+<p>Some sessions log every week, and others log only now and then. If the list counted plays, the session that logs the most would decide the list. So each session counts the same. For each session, Ceol finds the share of its logged nights on which a tune was played. Then it adds the shares for all the sessions in the place. This is the tune's <code>score</code>. For example, a score of 2.4 means the tune is as common as a tune that is played every night at two or three sessions.</p>
+
+<p>A session with fewer than 5 logged nights doesn't change the order. It is still counted in <code>sessions</code>, <code>nights</code>, and <code>plays</code>, which are the plain counts.</p>
+
+<h2>What a Session Plays</h2>
+
+<p><code>ceol.app/api/sessions/austin/mueller/tunes</code> lists all the tunes of one session, the most played first. For each tune it gives the number of times it was played (<code>plays</code>), the number of nights it was played (<code>nights</code>), the share of the session's logged nights (<code>share</code>), and the last time it was played. <code>?type=</code> works here too.</p>
+
+<h2>The Places and the Sessions</h2>
+
+<p><code>ceol.app/api/places</code> lists every place: towns, cities, states, and festivals. <code>ceol.app/api/sessions/with-today-status?place=texas</code> lists the sessions in a place.</p>
+
+<h2>Tune Names</h2>
+
+<p>Each tune has a <code>tune_id</code>. It is the tune's number on TheSession.org: <code>thesession.org/tunes/1</code> is Cooley's. Use the <code>tune_id</code> to combine lists, not the name. A session can call a tune by its own name.</p>
+
+<h2>An Example</h2>
+
+<pre><code>curl "https://ceol.app/api/places/texas/tunes?type=jig&amp;limit=20"</code></pre>
+
+<p>If you make something with this data, or need something it doesn't have, tell us through <a href="/support">Contact &amp; Support</a>.</p>
+{% endblock %}

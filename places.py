@@ -316,6 +316,78 @@ def create_place(
     return get_place(cur, cur.fetchone()[0])
 
 
+# ---------------------------------------------------------------------------
+# Regions (spec 062): a state or other area, the parent of its top-level towns
+# ---------------------------------------------------------------------------
+
+
+def region_slug(cur, area, country=None):
+    """A free slug for a new region: the area's own (texas), else with the
+    country's suffix (georgia-united-states), else numbered."""
+    base = slugify(area)
+    if not _slug_taken(cur, base):
+        return base
+    candidate = f"{base}-{slugify(country)}" if country else base
+    if candidate != base and not _slug_taken(cur, candidate):
+        return candidate
+    n = 2
+    while _slug_taken(cur, f"{candidate}-{n}"):
+        n += 1
+    return f"{candidate}-{n}"
+
+
+def region_for(cur, area, country, user_id=None):
+    """The region for an (area, country), created if there is none. None when there
+    is no area to make one from."""
+    if not _clean(area):
+        return None
+    cur.execute(
+        f"""SELECT {_PLACE_COLUMNS} FROM place
+            WHERE kind = 'region' AND LOWER(area) = LOWER(%s)
+              AND LOWER(COALESCE(country, '')) = LOWER(COALESCE(%s, ''))
+            ORDER BY place_id""",
+        (area, country),
+    )
+    row = cur.fetchone()
+    if row:
+        return _place_row(row)
+    return create_place(
+        cur,
+        region_slug(cur, area, country),
+        area,
+        "region",
+        None,
+        area,
+        country,
+        user_id,
+    )
+
+
+def attach_region(cur, place, user_id=None):
+    """Put a town or metro under its region when it has no other parent (spec 062
+    "Rules"): a top-level town, or one whose parent is a region (its area may have
+    changed). A town under a metro reaches the region through the metro. Returns
+    the place as it now is."""
+    if place is None or place["kind"] != "place":
+        return place
+    parent = (
+        get_place(cur, place["parent_place_id"]) if place["parent_place_id"] else None
+    )
+    if parent is not None and parent["kind"] != "region":
+        return place
+    region = region_for(cur, place["area"], place["country"], user_id)
+    target = region["place_id"] if region else None
+    if target != place["parent_place_id"]:
+        cur.execute(
+            """UPDATE place SET parent_place_id = %s,
+                      last_modified_date = (NOW() AT TIME ZONE 'UTC')
+               WHERE place_id = %s""",
+            (target, place["place_id"]),
+        )
+        place = get_place(cur, place["place_id"])
+    return place
+
+
 class PlaceAmbiguous(Exception):
     """The city names a town that exists with a different area or country."""
 
@@ -364,7 +436,7 @@ def resolve_town(
         match["country"],
         user_id,
     )
-    return place, True
+    return attach_region(cur, place, user_id), True
 
 
 # ---------------------------------------------------------------------------
@@ -615,8 +687,13 @@ def check_parent(cur, place, parent_id):
     parent = get_place(cur, parent_id)
     if parent is None:
         return _("That parent doesn't exist")
-    if parent["kind"] != "place":
+    if parent["kind"] == "festival":
         return _("A parent must be a town or metro, not a festival")
+    kind = place["kind"] if place is not None else "place"
+    if parent["kind"] == "region" and kind == "festival":
+        return _("A festival needs the town it happens in")
+    if parent["kind"] != "region" and kind == "region":
+        return _("A state or region can only be inside another region")
     if place is not None and any(
         p["place_id"] == place["place_id"] for p in place_ancestors(cur, parent_id)
     ):
@@ -656,6 +733,8 @@ def update_place(cur, place, name, area, country, parent_id, user_id=None):
             "UPDATE session SET city = %s, state = %s, country = %s WHERE place_id = %s",
             (name, area_n, country_n, place["place_id"]),
         )
+        # Top level, or under a region: the region follows the area (spec 062).
+        attach_region(cur, get_place(cur, place["place_id"]), user_id)
     return None
 
 

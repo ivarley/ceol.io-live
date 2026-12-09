@@ -1,0 +1,316 @@
+openapi: 3.1.0
+info:
+  title: Ceol open data
+  version: "1"
+  description: |
+    What the sessions in Ceol actually play, for anyone's scripts and spreadsheets
+    (spec 062). Public: no sign-in, no key, no personal data. `/help/data` describes
+    the same endpoints in plain words.
+
+    These endpoints change ADDITIVELY only: fields are added, never removed, renamed
+    or retyped. tests/contract/test_open_data.py enforces it: every path here is
+    served, and each live response validates against these schemas. Schemas name
+    the REQUIRED keys and their types and leave extra keys open, so a new field never
+    breaks an old script.
+
+    Conventions:
+      * Every endpoint answers JSON, or CSV with `?format=csv` (UTF-8 with a BOM,
+        so spreadsheets read the accents). The CSV columns are the JSON field names.
+      * Responses may be cached for five minutes (`Cache-Control: public,
+        max-age=300`) and carry `Access-Control-Allow-Origin: *`.
+      * Errors are {success:false, error, message, code}; `code` is `not_found` or
+        `bad_type`.
+      * `?type=` takes a tune type, case-insensitive, singular or plural: jig, reel,
+        slip jig, hornpipe, polka, slide, waltz, barndance, strathspey, three-two,
+        mazurka, march.
+      * `tune_id` is thesession.org's tune id: https://thesession.org/tunes/{tune_id}.
+        Group by it, not by name: a session may call a tune by its own name.
+
+    The score. A session's logged nights are the nights with at least one tune
+    logged. A tune's `share` at a session is the fraction of those nights it was
+    played on (twice in a night counts once). Its `score` in a place is the sum of
+    its shares over the place's sessions with at least `min_logged_nights` logged
+    nights, so every session weighs the same however much it logs. A score of 2.4
+    reads "as common as being played every night at 2.4 sessions". Sessions under the
+    threshold still count in `sessions`, `nights` and `plays`.
+
+servers:
+  - url: https://ceol.app
+
+components:
+  responses:
+    Error:
+      description: Not found (`not_found`) or a bad `?type=` (`bad_type`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  parameters:
+    type:
+      name: type
+      in: query
+      required: false
+      schema: { type: string }
+      description: A tune type (see above).
+    format:
+      name: format
+      in: query
+      required: false
+      schema: { type: string, enum: [json, csv] }
+  schemas:
+    Error:
+      type: object
+      required: [success, error, message, code]
+      properties:
+        success: { type: boolean, const: false }
+        error: { type: string }
+        message: { type: string }
+        code: { type: string }
+    PlaceRef:
+      type: object
+      required: [slug, name]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+    Place:
+      description: >-
+        A town or metro (kind place), a state or other area (kind region), or a
+        festival (kind festival). `/sessions/{slug}` is its page.
+      type: object
+      required: [slug, name, kind, area, country, parent]
+      properties:
+        place_id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        kind: { type: string, enum: [place, region, festival] }
+        area: { type: [string, "null"] }
+        country: { type: [string, "null"] }
+        parent:
+          oneOf:
+            - $ref: "#/components/schemas/PlaceRef"
+            - type: "null"
+    SessionTune:
+      type: object
+      required: [tune_id, name, type, plays, nights, share, tunebook_count, last_played]
+      properties:
+        tune_id: { type: integer }
+        name: { type: string, description: "The session's name for the tune." }
+        type: { type: [string, "null"] }
+        plays: { type: integer, description: "Times logged, counting each time in a night." }
+        nights: { type: integer, description: "Logged nights it was played on." }
+        share: { type: number, description: "nights / the session's logged_nights." }
+        tunebook_count: { type: integer, description: "thesession.org tunebooks it is in." }
+        last_played: { type: [string, "null"], format: date }
+    SessionTunes:
+      type: object
+      required: [success, session, logged_nights, tunes]
+      properties:
+        success: { type: boolean }
+        session:
+          type: object
+          required: [path, name, kind, place]
+          properties:
+            path: { type: string }
+            name: { type: string }
+            kind: { type: string, enum: [session, festival] }
+            place:
+              oneOf:
+                - $ref: "#/components/schemas/Place"
+                - type: "null"
+        logged_nights: { type: integer }
+        tunes:
+          type: array
+          items: { $ref: "#/components/schemas/SessionTune" }
+    PlaceSession:
+      type: object
+      required: [path, name, town, kind, logged_nights, scored]
+      properties:
+        path: { type: string }
+        name: { type: string }
+        town: { type: string, description: "The slug of the session's town." }
+        kind: { type: string, enum: [session, festival] }
+        logged_nights: { type: integer }
+        scored: { type: boolean, description: "logged_nights >= min_logged_nights." }
+    PlaceTune:
+      type: object
+      required: [tune_id, name, type, score, sessions, nights, plays]
+      properties:
+        tune_id: { type: integer }
+        name: { type: string, description: "The tune's name on thesession.org." }
+        type: { type: [string, "null"] }
+        score: { type: number }
+        sessions: { type: integer, description: "Sessions here that have played it." }
+        nights: { type: integer }
+        plays: { type: integer }
+        by_session:
+          description: Only with `?detail=sessions`.
+          type: array
+          items:
+            type: object
+            required: [path, nights, share]
+            properties:
+              path: { type: string }
+              nights: { type: integer }
+              share: { type: number }
+    PlaceTunes:
+      type: object
+      required: [success, place, min_logged_nights, total_tunes, sessions, tunes]
+      properties:
+        success: { type: boolean }
+        place:
+          allOf:
+            - $ref: "#/components/schemas/Place"
+            - type: object
+              required: [children]
+              properties:
+                children:
+                  type: array
+                  items:
+                    type: object
+                    required: [slug, name, kind]
+                    properties:
+                      slug: { type: string }
+                      name: { type: string }
+                      kind: { type: string }
+        min_logged_nights: { type: integer }
+        total_tunes: { type: integer, description: "Before ?limit." }
+        sessions:
+          type: array
+          items: { $ref: "#/components/schemas/PlaceSession" }
+        tunes:
+          type: array
+          items: { $ref: "#/components/schemas/PlaceTune" }
+    PlaceListing:
+      type: object
+      required: [slug, name, kind, area, country, parent, children, sessions]
+      properties:
+        place_id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        kind: { type: string, enum: [place, region, festival] }
+        area: { type: [string, "null"] }
+        country: { type: [string, "null"] }
+        parent:
+          oneOf:
+            - $ref: "#/components/schemas/PlaceRef"
+            - type: "null"
+        children: { type: integer }
+        sessions: { type: integer, description: "Sessions whose town this is." }
+    Places:
+      type: object
+      required: [success, places]
+      properties:
+        success: { type: boolean }
+        places:
+          type: array
+          items: { $ref: "#/components/schemas/PlaceListing" }
+
+paths:
+  /api/places:
+    get:
+      operationId: getPlaces
+      summary: Every place.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Places" }
+
+  /api/places/{slug}/tunes:
+    get:
+      operationId: getPlaceTunes
+      summary: What a place and everything under it plays, best first.
+      description: >-
+        Ordered by score, then sessions, then name. `/api/places/texas/tunes` covers
+        every session in Texas. A festival's slug is 404 (its years are sessions,
+        in their town).
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: "#/components/parameters/type"
+        - $ref: "#/components/parameters/format"
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 200 }
+        - name: detail
+          in: query
+          required: false
+          schema: { type: string, enum: [sessions] }
+          description: >-
+            Adds `by_session` to each tune. With `format=csv`, one row per tune and
+            session (columns tune_id, name, type, score, session, session_nights,
+            session_share).
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PlaceTunes" }
+            text/csv:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /api/sessions/{session_path}/tunes:
+    get:
+      operationId: getSessionTunes
+      summary: A session's whole repertoire, most played first.
+      parameters:
+        - name: session_path
+          in: path
+          required: true
+          schema: { type: string }
+          description: Two segments, like austin/mueller.
+        - $ref: "#/components/parameters/type"
+        - $ref: "#/components/parameters/format"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionTunes" }
+            text/csv:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /api/sessions/with-today-status:
+    get:
+      operationId: listSessions
+      summary: The sessions directory.
+      description: >-
+        Every session, or with `?place={slug}` the sessions in a town, metro or
+        region. Each row carries its `place` (its town). Its full schema is in
+        specs/api/native-surface.yaml (`SessionsDirectory`).
+      parameters:
+        - name: place
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, sessions]
+                properties:
+                  success: { type: boolean }
+                  sessions:
+                    type: array
+                    items:
+                      type: object
+                      required: [path, name, kind, place]
+                      properties:
+                        path: { type: string }
+                        name: { type: string }
+                        kind: { type: string }
+                        place:
+                          oneOf:
+                            - $ref: "#/components/schemas/Place"
+                            - type: "null"

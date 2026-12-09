@@ -12684,7 +12684,7 @@ def get_sessions_with_today_status():
             slug = request.args.get("place")
             if slug:
                 place = places.get_place_by_slug(conn.cursor(), slug)
-                if place is None or place["kind"] != "place":
+                if place is None or place["kind"] not in ("place", "region"):
                     return jsonify({"success": False, "error": _("No such place")}), 404
             payload = build_sessions_directory_payload(
                 conn, user_person_id, user_timezone, place=place

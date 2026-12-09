@@ -436,14 +436,16 @@ components:
         A town or metro (kind place) or a festival prefix (kind festival) — the first
         segment of every session path (spec 055). A session's `place` is its town,
         whichever slug its path uses. area/country are the normalized long form ("Texas",
-        "United States") and null for a festival.
+        "United States") and null for a festival. Spec 062 added kind region (a state or
+        other area): never a session's town, but the `parent` of a top-level town, and
+        the place itself when a region's page is resolved (/sessions/texas).
       type: object
       required: [slug, name, kind, area, country, parent]
       properties:
         place_id: { type: integer }
         slug: { type: string }
         name: { type: string }
-        kind: { type: string, enum: [place, festival] }
+        kind: { type: string, enum: [place, festival, region] }
         area: { type: [string, "null"] }
         country: { type: [string, "null"] }
         parent:

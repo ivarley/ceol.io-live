@@ -7,7 +7,17 @@
 {% block help_content %}
 <h1>Release Notes: {{ month_name }}</h1>
 
-{% if month == '2026-11' %}
+{% if month == '2026-12' %}
+<p class="release-date">December 2026</p>
+
+<h2>What a place plays</h2>
+<ul class="release-notes-list">
+    <li>A place's page has a new <strong>Tunes</strong> tab: the tunes played at the sessions there, most common first, with a filter by type. Tap a tune to see which sessions play it, and on what share of their nights. Each session counts the same, so one busy session doesn't decide the list. See <a href="/help/places">Places</a>.</li>
+    <li>States have pages too. <a href="/sessions/texas">ceol.app/sessions/texas</a> lists every session in Texas, and its Tunes tab covers the whole state.</li>
+    <li>The same lists are <strong>open data</strong>: JSON or CSV at a stable address, with no account needed. See <a href="/help/data">Open Data</a>.</li>
+</ul>
+
+{% elif month == '2026-11' %}
 <p class="release-date">November 2026</p>
 
 <h2>Export your data</h2>

@@ -763,10 +763,6 @@
     "ga": "Baile",
     "review": true
   },
-  "Nothing (top level)": {
-    "ga": "Dada (an barrleibhéal)",
-    "review": true
-  },
   "Add place": {
     "ga": "Cuir láthair leis",
     "review": true
@@ -1773,6 +1769,14 @@
   },
   "Filter sessions": {
     "ga": "Scag na seisiúin",
+    "review": true
+  },
+  "Nothing (just its state or area)": {
+    "ga": "Dada (a stát nó a cheantar amháin)",
+    "review": true
+  },
+  "Region": {
+    "ga": "Réigiún",
     "review": true
   }
 }
