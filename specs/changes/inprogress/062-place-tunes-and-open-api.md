@@ -1,7 +1,7 @@
 # 062: What a place plays, and an open read API
 
 **Date:** 2026-12-04
-**Status:** BUILT (2026-12-09), not yet deployed. Steps 1-5 are done and tested; step 6 (production) is waiting. See "As built" at the end. The decisions below were made by the product owner on 2026-12-04.
+**Status:** DEPLOYED (2026-12-09). Schema 069, the deploy, the region migration (15 regions, 25 towns) and the metros are done in production; the requester has their answer. See "As built" at the end. The decisions below were made by the product owner on 2026-12-04.
 
 ## Why
 
@@ -259,10 +259,11 @@ Production data changes, each run by hand with the owner's go-ahead:
    Both old paths 301 to `oflahertys/2026`. `/sessions/oflahertys` is unchanged.
 2. **`CO` → `Colorado`**: run `normalize_area` over every place's `area`; this is
    already the rule on write.
-3. **Metros** (optional, the owner's call): DFW over Fort Worth and Midlothian; Waco
-   over Lorena. Each is a create and a re-parent on the admin Places page. The
-   rollup counts sessions under a metro, so Waco would cover the Lorena session
-   that the request called "Waco".
+3. **Metros** (DONE 2026-12-09): `dfw` ("Dallas–Fort Worth") over Fort Worth and
+   Midlothian; `waco` over Lorena; both under `texas`. No session paths changed, and
+   `/sessions/waco/waco-irish-session` 301s to `lorena/waco-irish-session` through the
+   metro alias. Festival years count as sessions in the rollup, so DFW's ranking
+   includes O'Flaherty's 2025 and 2026.
 
 ## Bilingual
 
@@ -352,7 +353,8 @@ Where the build differs from the plan above, the build wins:
 3. `DATABASE_URL="$PROD_URL" python3 scripts/migrate_062_regions.py` (dry run), then
    `--apply`. This comes after the deploy because the old admin page can't edit a town
    whose parent is a region. Rerunning finds nothing to do.
-4. Optional metros (Cleanup 3), on the Places admin page.
+4. Metros (Cleanup 3). Done with `places.create_place` / `update_place` from a one-off
+   script; the Places admin page does the same.
 5. Answer the person who asked, with `/help/data` and
    `https://ceol.app/api/places/texas/tunes?detail=sessions&format=csv`.
 
