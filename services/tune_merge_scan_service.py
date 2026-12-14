@@ -53,10 +53,10 @@ USER_AGENT = "Ceol merged-tune sync (https://ceol.app)"
 
 TUNE_URL = "https://thesession.org/tunes/{tune_id}"
 DUMP_TUNES_URL = (
-    "https://raw.githubusercontent.com/adactio/TheSession-data/main/csv/tunes.csv"
+    "https://media.githubusercontent.com/media/adactio/TheSession-data/main/csv/tunes.csv"
 )
 DUMP_ALIASES_URL = (
-    "https://raw.githubusercontent.com/adactio/TheSession-data/main/csv/aliases.csv"
+    "https://media.githubusercontent.com/media/adactio/TheSession-data/main/csv/aliases.csv"
 )
 
 REQUEST_TIMEOUT = 10  # seconds (per-tune requests)

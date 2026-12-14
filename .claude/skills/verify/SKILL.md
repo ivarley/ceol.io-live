@@ -78,9 +78,9 @@ sync) can be driven against a local stand-in without patching app behavior:
    import requests
    _orig = requests.sessions.Session.request
    REWRITES = [
-       ("https://raw.githubusercontent.com/adactio/TheSession-data/main/csv/tunes.csv",
+       ("https://media.githubusercontent.com/media/adactio/TheSession-data/main/csv/tunes.csv",
         "http://127.0.0.1:8765/dump/tunes.csv"),
-       ("https://raw.githubusercontent.com/adactio/TheSession-data/main/csv/aliases.csv",
+       ("https://media.githubusercontent.com/media/adactio/TheSession-data/main/csv/aliases.csv",
         "http://127.0.0.1:8765/dump/aliases.csv"),
        ("https://thesession.org", "http://127.0.0.1:8765"),
    ]

@@ -40,9 +40,9 @@ logger = logging.getLogger(__name__)
 
 PREFIX = os.environ.get("DECIDER_DATA_PREFIX", "listen-data/decider/")
 DUMP_TUNES_URL = (
-    "https://raw.githubusercontent.com/adactio/TheSession-data/main/csv/tunes.csv"
+    "https://media.githubusercontent.com/media/adactio/TheSession-data/main/csv/tunes.csv"
 )
-DUMP_POPULARITY_URL = "https://raw.githubusercontent.com/adactio/TheSession-data/main/csv/tune_popularity.csv"
+DUMP_POPULARITY_URL = "https://media.githubusercontent.com/media/adactio/TheSession-data/main/csv/tune_popularity.csv"
 MIN_TUNES = 10000  # fewer in a fresh dump means a bad download: publish nothing
 URL_EXPIRY_S = 3600
 
@@ -148,6 +148,11 @@ def _download(url, dest):
         with open(dest, "wb") as f:
             for chunk in resp.iter_content(1 << 16):
                 f.write(chunk)
+    # TheSession-data keeps its CSVs in Git LFS: a raw.githubusercontent URL
+    # serves the pointer, not the file. Say so rather than fail on a missing column.
+    with open(dest, "rb") as f:
+        if f.read(40).startswith(b"version https://git-lfs"):
+            raise RuntimeError(f"{url} served a Git LFS pointer, not the file")
 
 
 def rebuild_and_publish(csv_path=None, popularity_path=None, force=False):
