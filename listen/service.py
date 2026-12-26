@@ -25,6 +25,19 @@ One WebSocket per stream, at /listen:
   server -> {"type": "state", ...} each 4 s of audio: top tunes with beliefs,
             "not a tune", tune-ness, what is shown, recent history
   client -> {"type": "tap", "action": "this" | "none", "tune_id", "shown"}
+  client -> {"type": "tap", "action": "type", "tune_type", "types": [...]}
+            a person says what type the tune is: only tunes of these types
+            (the type and its like, as the client groups them) until cleared
+            ("types": [] or none)
+  client -> {"type": "tap", "action": "name", "name": "kesh" | null}
+            a person gives a word or two of the tune's name: only tunes whose
+            name has them (each word starts a word of the name), and those
+            scored whatever the shortlist says; states carry "name" and
+            "name_matches" meanwhile; null or "" clears it
+  client -> {"type": "tap", "action": "not_tune", "on": true | false}
+            a person says what is playing isn't a tune (a song, say): nothing
+            is named until it is off again (the client turns it off after a
+            minute); states say "not_tune": true meanwhile
   client -> {"type": "stop"}  ->  server -> {"type": "done", "have"}
 
   client -> {"type": "start", ..., "mode": "heard"}  instead of audio, the
@@ -675,7 +688,9 @@ async def listen(ws: WebSocket):
                 stream.skip_to(int(m.get("to", 0)))
                 await _send(ws, {"type": "ack", "have": stream.have})
             elif kind == "tap" and stream is not None:
-                stream.listener.tap(m.get("action"), m.get("tune_id"), m.get("shown") or ())
+                stream.listener.tap(m.get("action"), m.get("tune_id"), m.get("shown") or (),
+                                    types=m.get("types"), on=m.get("on"), why=m.get("why"),
+                                    name=m.get("name"))
             elif kind == "stop" and stream is not None:
                 done = {"type": "done", "have": stream.have}
                 if getattr(stream, "recording", None) is not None:

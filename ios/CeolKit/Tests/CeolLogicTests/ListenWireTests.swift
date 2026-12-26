@@ -12,6 +12,40 @@ struct ListenWireTests {
         #expect(!ListenWire.start(streamID: "s").contains("instance_id"))
     }
 
+    @Test("A type said goes with its like (as the web's meter.js), and none clears it")
+    func typeSaid() {
+        #expect(ListenWire.tapType("Slide") == #"{"action":"type","tune_type":"slide","type":"tap","types":["jig","slide","slip jig"]}"#)
+        #expect(ListenWire.tapType(nil) == #"{"action":"type","tune_type":null,"type":"tap","types":[]}"#)
+        #expect(ListenWire.typeFamily("march") == ["reel", "hornpipe", "march", "barndance", "strathspey"])
+        #expect(ListenWire.typeFamily("three-two") == ["three-two"])
+        #expect(ListenWire.sayableTypes.count == 12)
+        #expect(ListenWire.sayableTypes.allSatisfy { ListenWire.typeFamily($0).contains($0) })
+    }
+
+    @Test("Not a tune said, and over, the meter's own ending marked")
+    func notTuneSaid() {
+        #expect(ListenWire.tapNotTune(true) == #"{"action":"not_tune","on":true,"type":"tap"}"#)
+        #expect(ListenWire.tapNotTune(false, auto: true) == #"{"action":"not_tune","auto":true,"on":false,"type":"tap"}"#)
+    }
+
+    @Test("A name given, and cleared")
+    func nameGiven() {
+        #expect(ListenWire.tapName("kesh") == #"{"action":"name","name":"kesh","type":"tap"}"#)
+        #expect(ListenWire.tapName(nil) == #"{"action":"name","name":null,"type":"tap"}"#)
+        guard case .state(let s) = ListenMessage.decode(#"{"type":"state","t_ms":4,"top":[],"none":1,"name":"kesh","name_matches":0}"#)
+        else { Issue.record("not a state"); return }
+        #expect(s.name == "kesh" && s.nameMatches == 0)
+    }
+
+    @Test("A state says when the listener names nothing, and the types it names")
+    func stateNotTuneAndTypes() {
+        guard case .state(let s) = ListenMessage.decode(#"{"type":"state","t_ms":4,"top":[],"none":1,"not_tune":true,"types":["jig"]}"#),
+            case .state(let old) = ListenMessage.decode(#"{"type":"state","t_ms":4,"top":[],"none":1}"#)
+        else { Issue.record("not a state"); return }
+        #expect(s.notTune && s.types == ["jig"])
+        #expect(!old.notTune && old.types == nil)
+    }
+
     @Test("A frame is the offset as a little-endian UInt64, then 16-bit little-endian samples")
     func frame() {
         let data = ListenWire.frame(offset: 0x0102, samples: [1, -2][...])

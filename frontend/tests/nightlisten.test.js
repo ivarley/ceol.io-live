@@ -245,7 +245,7 @@ describe('NightListen', () => {
   it('a tapped candidate is logged, and "Wrong tune" takes its row back', async () => {
     await begin()
     await hear(st(4000, [tune(7, 0.6), tune(8, 0.3)]))
-    await waitFor(() => expect(document.querySelectorAll('.lp-row').length).toBe(2))
+    await waitFor(() => expect(document.querySelectorAll('.lp-row:not(.is-empty)').length).toBe(2))
     await fireEvent.click(document.querySelectorAll('.lp-row')[1])
     expect(links[0].sent.at(-1)).toMatchObject({ type: 'tap', action: 'this', tune_id: 8 })
     expect(onLog).toHaveBeenCalledWith(expect.objectContaining({ tune_id: 8 }), { auto: false })

@@ -2244,6 +2244,18 @@ paths:
         - { name: prefer_type, in: query, schema: { type: string } }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 20 } }
       responses: { "200": { description: ok, content: { application/json: { schema: { $ref: "#/components/schemas/LiveMatch" } } } } }
+  /api/tunes/match:
+    get:
+      operationId: matchTune
+      summary: The session log's matcher with an optional scope (the meter's "I know the name")
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string } }
+        - { name: prefer_type, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 20 } }
+        - { name: session, in: query, required: false, schema: { type: string } }
+        - { name: instance, in: query, required: false, schema: { type: integer } }
+      responses: { "200": { description: ok, content: { application/json: { schema: { $ref: "#/components/schemas/LiveMatch" } } } } }
   /api/live/instances/{session_instance_id}/ops:
     post:
       operationId: applyLiveOp

@@ -267,6 +267,11 @@ which. Added 2026-10-10, not yet reviewed.
 | Wrong tune | Fonn mícheart | The thumbs down under a tune the meter is sure of: it wasn't that tune. |
 | Right tune | Fonn ceart | The thumbs up under a tune the meter is sure of: a person's check. Added 2026-11-19, not yet reviewed. |
 | Next tune | An chéad fhonn eile | The "next track" button: the tune has ended, listen afresh. Replaced "Tune changed" (D'athraigh an fonn), 2026-11-19. Not yet reviewed. |
+| This isn't a tune | Ní fonn é seo | The meter's button: music, but not a tune to name, for a minute (spec 059, 2026-12-09). Its state is "Not a tune" / "Ní fonn é". Not yet reviewed. |
+| Give a hint / hint | Tabhair leid / leid | The meter's hint sheet. "leid" is a clue or hint, as in a quiz. Not yet reviewed. |
+| This is a … | Is … é seo | The hint sheet's type section: the type fills the gap ("Is port é seo"). Not yet reviewed. |
+| I know the name | Tá an t-ainm agam | The hint sheet's name row (spec 059, 2026-12-26); "darb ainm" in "Ag éisteacht le poirt darb ainm “kesh”". Not yet reviewed. |
+| The next tune has started | Tá an chéad fhonn eile tosaithe | The hint sheet's next. Not yet reviewed. |
 | not checked | gan seiceáil | A tune the meter logged by itself that no person has confirmed (a provisional row). "Logáilte don oíche, gan seiceáil fós". Added 2026-11-19, not yet reviewed. |
 | thumbs up / thumbs down | ordóg suas / ordóg síos | Help page only: the buttons are icons. Added 2026-11-19, not yet reviewed. |
 | the decider (the part that names the tune) | an cinnteoir | Only in a server error: "Níorbh fhéidir sonraí an chinnteora a léamh" (the decider data could not be read). Developer-facing; a plainer word is welcome. |

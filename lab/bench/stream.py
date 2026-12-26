@@ -221,6 +221,12 @@ class ChunkScorer:
         # tunes scored on every chunk whatever the index proposes: a tune a
         # person has said is playing (`lab listen`)
         self.pinned = set()
+        # `allow`: a tune is scored only if allow(tune_id) (a person said what type
+        # the tune is, or a word of its name, `lab listen`); None, every tune
+        self.allow = None
+        # tunes scored on every chunk as `pinned` are, but not held: the tunes a
+        # name a person gave matches (`lab listen`)
+        self.extra = set()
         self.recent = []
         self.last_heard = self.last_queries = self.last_tunes = None
 
@@ -256,6 +262,9 @@ class ChunkScorer:
         self.recent = (self.recent + [pool])[-(self.keep + 1):]
         tunes = list(dict.fromkeys(tid for p in reversed(self.recent) for tid in p))
         tunes += [t for t in self.pinned if t not in tunes]
+        tunes += [t for t in self.extra if t not in tunes]
+        if self.allow is not None:
+            tunes = [t for t in tunes if t in self.pinned or self.allow(t)]
         heard = [([n for n in ctx if n["t0_ms"] >= t - self.window_ms], None)
                  for ctx in ctx_by.values()]
         queries = self.aligner._queries(heard)

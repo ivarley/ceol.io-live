@@ -8,6 +8,7 @@
 // i18n-converted (spec 057). Tune names, and the night's title, are data.
 
 import CeolAPI
+import CeolDeciding
 import CeolDesign
 import CeolLogic
 import CeolSession
@@ -45,9 +46,9 @@ extension NightRecorder {
         case .waiting: return tr("Starting up…")
         case .noTune: return tr("No tune playing")
         case .figuring: return tr("Figuring out the tune…")
+        case .notTune: return tr("Not a tune")
         case .sure(let c):
-            let name = state?.top.first { $0.tuneID == c }?.name
-            return name ?? tr("Tune \(c)")
+            return known(c).name ?? tr("Tune \(c)")
         }
     }
 
@@ -166,6 +167,7 @@ struct RecorderBar: View {
         switch recorder.showing {
         case .waiting, .figuring: ProgressView().controlSize(.small)
         case .noTune: Conversation().font(.system(size: 13)).foregroundStyle(CeolTokens.textMuted)
+        case .notTune: Image(systemName: "pause.circle").font(.system(size: 17)).foregroundStyle(CeolTokens.textMuted)
         case .sure: Image(systemName: "checkmark.circle.fill").font(.system(size: 20)).foregroundStyle(CeolTokens.success)
         }
     }
@@ -225,9 +227,6 @@ struct ListenStartView: View {
                 Label(tr("Logging tunes to \(logging.title)"), systemImage: "pencil.line")
                     .font(.ceol(size: 16, weight: .semibold)).foregroundStyle(CeolTokens.textColor)
                     .accessibilityIdentifier("start.logging")
-            } else {
-                Text("Tell me what tune is playing. Nothing is logged unless you say so.")
-                    .font(.ceol(size: 15)).foregroundStyle(CeolTokens.textMuted)
             }
             if app.user?.listensOnServer == true {
                 HStack(spacing: 10) {
@@ -285,6 +284,8 @@ struct ListenMeterView: View {
     @State private var acting = false
     /// The sure tune's full notation, loading or on screen.
     @State private var notation: NotationFetch?
+    /// "Give a hint": the hint sheet, or the name sheet it leads to, open.
+    @State private var hintSheet: HintSheetShown?
 
     /// Everything under the toolbar (its own view so a test can draw it).
     var content: some View {
@@ -300,14 +301,17 @@ struct ListenMeterView: View {
                 }
             }
             Text(recorder.linkText).font(.ceol(size: 13)).foregroundStyle(CeolTokens.textMuted)
+            if recorder.typeSaid != nil || recorder.nameSaid != nil { hintsSaid }
             if app.user?.listensOnServer == true { listenWhere }
             if let error = recorder.hearingError ?? recorder.error {
                 Text(error).font(.ceol(size: 14)).foregroundStyle(CeolTokens.danger)
             }
             mainState
             options
-            history
+            if recorder.confirmed == nil { history }
         }
+        // Ceol green for the meter's buttons, as the web's (spec 059)
+        .tint(CeolTokens.primary)
     }
 
     var body: some View {
@@ -432,15 +436,31 @@ struct ListenMeterView: View {
                 .padding(.vertical, 14)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("meter.noTune")
-                if recorder.canEndSet {
-                    Button { recorder.endSet() } label: {
-                        Label("End the set", systemImage: "stop.circle")
-                            .font(.ceol(size: 17, weight: .semibold))
-                            .frame(maxWidth: .infinity, minHeight: 50)
+                if recorder.canEndSet { endSetButton }
+            }
+        case .notTune:
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(spacing: 6) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "pause.circle").font(.system(size: 24)).foregroundStyle(CeolTokens.textMuted)
+                        Text("Not a tune").font(.ceol(size: 24, weight: .semibold)).foregroundStyle(CeolTokens.textColor)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(CeolTokens.primaryFill)
-                    .accessibilityIdentifier("meter.endSet")
+                    if let until = recorder.notTuneUntil {
+                        TimelineView(.periodic(from: .now, by: 1)) { tl in
+                            let left = max(0, Int(until.timeIntervalSince(tl.date).rounded(.up)))
+                            Text("Listening for a tune again in \(left / 60):\(String(format: "%02d", left % 60))")
+                                .font(.ceol(size: 13)).monospacedDigit().foregroundStyle(CeolTokens.textMuted)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("meter.notTune")
+                if recorder.canEndSet { endSetButton }
+                HStack(spacing: 8) {
+                    notTuneButton
+                    nextButton
                 }
             }
         case .figuring:
@@ -450,8 +470,46 @@ struct ListenMeterView: View {
         }
     }
 
+    /// The hints given, full width under the status line ("Listening for jigs called
+    /// “kesh”"); ✕ clears them. Amber when the listener says no tune has the name.
+    private var hintsSaid: some View {
+        let warn = recorder.noSuchName
+        let types = recorder.typeSaid.map { logLabelName(LogState.pluralType($0) ?? $0).lowercased() }
+        let text: String = if warn, let name = recorder.nameSaid {
+            tr("No tune’s name has “\(name)”")
+        } else if let types, let name = recorder.nameSaid {
+            tr("Listening for \(types) called “\(name)”")
+        } else if let name = recorder.nameSaid {
+            tr("Listening for tunes called “\(name)”")
+        } else {
+            tr("Listening for \(types ?? "")")
+        }
+        let tint = warn ? CeolTokens.warning : CeolTokens.primary
+        return HStack(spacing: 8) {
+            Text(text).font(.ceol(size: 15, weight: .medium))
+            Spacer(minLength: 0)
+            Button { recorder.clearHints() } label: {
+                Image(systemName: "xmark").font(.system(size: 13, weight: .semibold))
+                    .frame(width: 32, height: 32)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(tr("Clear the hints"))
+            .accessibilityIdentifier("meter.hintsClear")
+        }
+        .foregroundStyle(tint)
+        .padding(.leading, 14).padding(.trailing, 4).padding(.vertical, 4)
+        .frame(maxWidth: .infinity)
+        .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(tint, lineWidth: 1))
+        .accessibilityIdentifier("meter.hintsSaid")
+    }
+
+    /// Always this many candidate rows tall, so what is under them doesn't move.
+    static let candidateRows = 5
+
     /// A tune is playing, not yet known for sure: the names with their bars, any of which
-    /// can be tapped to say "this is it".
+    /// can be tapped to say "this is it" (always five rows tall, following the hints given
+    /// at once), then the one button "Give a hint", which opens the hint sheet.
     @ViewBuilder private var figuring: some View {
         let state = recorder.state
         VStack(alignment: .leading, spacing: 10) {
@@ -463,41 +521,93 @@ struct ListenMeterView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .accessibilityIdentifier("meter.figuring")
-            if let was = recorder.changedFrom {
-                Text("The tune may have changed (was \(was.name ?? tr("Tune \(was.tuneID)"))).")
-                    .font(.ceol(size: 13)).foregroundStyle(CeolTokens.textMuted)
-                    .accessibilityIdentifier("meter.changing")
-            } else if let was = state?.changing, state?.mayHaveChanged == true {
-                Text("The tune may have changed (was \(was.name ?? tr("Tune \(was.tuneID)"))).")
-                    .font(.ceol(size: 13)).foregroundStyle(CeolTokens.textMuted)
-                    .accessibilityIdentifier("meter.changing")
-            }
-            if let top = state?.top, !top.isEmpty {
-                let strong = top.filter { $0.p >= Self.lowBelief }
-                let weak = Array(top.filter { $0.p < Self.lowBelief }.prefix(Self.lowShown))
-                VStack(spacing: 8) {
-                    ForEach(strong) { c in
-                        Button { recorder.tapThis(c.tuneID) } label: {
-                            row(c, shown: c.tuneID == state?.shown && state?.mayHaveChanged != true)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("meter.tune")
-                    }
-                    ForEach(weak) { c in
-                        Button { recorder.tapThis(c.tuneID) } label: { row(c, shown: false).opacity(0.45) }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("meter.tune.weak")
-                    }
+            // held open when empty, so the candidates don't move when it comes and goes
+            Group {
+                if let was = recorder.changedFrom ?? (state?.mayHaveChanged == true ? state?.changing.map { ($0.tuneID, $0.name) } : nil) {
+                    Text("The tune may have changed (was \(was.1 ?? tr("Tune \(was.0)"))).")
+                } else {
+                    Text(verbatim: " ")
                 }
             }
-            Button { recorder.tapNone() } label: {
-                Text("None of these").font(.ceol(size: 17, weight: .semibold))
+            .font(.ceol(size: 13)).foregroundStyle(CeolTokens.textMuted)
+            .accessibilityIdentifier("meter.changing")
+            let top = (state?.top ?? []).filter { recorder.allows($0) }
+            let strong = top.filter { $0.p >= Self.lowBelief }
+            let weak = Array(top.filter { $0.p < Self.lowBelief }.prefix(Self.lowShown))
+            VStack(spacing: 8) {
+                ForEach(strong) { c in
+                    Button { recorder.tapThis(c.tuneID) } label: {
+                        row(c, shown: c.tuneID == state?.shown && state?.mayHaveChanged != true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("meter.tune")
+                }
+                ForEach(weak) { c in
+                    Button { recorder.tapThis(c.tuneID) } label: { row(c, shown: false).opacity(0.45) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("meter.tune.weak")
+                }
+                ForEach(0..<max(0, Self.candidateRows - strong.count - weak.count), id: \.self) { _ in
+                    Color.clear.frame(height: Self.rowHeight).accessibilityHidden(true)
+                }
+            }
+            Button { hintSheet = .hints } label: {
+                Label("Give a hint", systemImage: "lightbulb")
+                    .font(.ceol(size: 17, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 50)
             }
-            .buttonStyle(.bordered)
-            .disabled(state?.top.isEmpty ?? true)
-            .accessibilityIdentifier("meter.none")
+            .buttonStyle(.borderedProminent)
+            .tint(CeolTokens.primaryFill)
+            .accessibilityIdentifier("meter.giveHint")
         }
+        .sheet(item: $hintSheet) { shown in
+            switch shown {
+            case .hints: HintSheet(recorder: recorder) { hintSheet = .name }
+            case .name: NameSheet(recorder: recorder)
+            }
+        }
+    }
+
+    /// One candidate row's height (a name and its line under it), which the empty
+    /// rows keep.
+    static let rowHeight: CGFloat = 66
+
+    /// "Next tune": while figuring, the tune it leans to has ended; after "This isn't a
+    /// tune", listen again.
+    private var nextButton: some View {
+        Button { recorder.tuneChanged() } label: {
+            Image(systemName: "forward.end").font(.system(size: 22))
+                .frame(width: 44, height: 50)
+        }
+        .buttonStyle(.bordered)
+        .disabled(!recorder.canSayNext)
+        .accessibilityLabel(tr("Next tune"))
+        .accessibilityIdentifier("meter.next")
+    }
+
+    /// "This isn't a tune": nothing is named for a minute; lit while it lasts, and
+    /// tapping it again listens again.
+    private var notTuneButton: some View {
+        let on = recorder.notTuneUntil != nil
+        return Button { recorder.sayNotTune(!on) } label: {
+            Text("This isn't a tune").font(.ceol(size: 16, weight: .semibold))
+                .frame(maxWidth: .infinity, minHeight: 50)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(CeolTokens.primaryFill)
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityIdentifier("meter.notTune.button")
+    }
+
+    private var endSetButton: some View {
+        Button { recorder.endSet() } label: {
+            Label("End the set", systemImage: "stop.circle")
+                .font(.ceol(size: 17, weight: .semibold))
+                .frame(maxWidth: .infinity, minHeight: 50)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(CeolTokens.primaryFill)
+        .accessibilityIdentifier("meter.endSet")
     }
 
     /// Sure of the tune (100%, or a person said so): just that tune, a green check to its
@@ -505,17 +615,18 @@ struct ListenMeterView: View {
     /// person's check of what the meter logged) and next tune (it has ended).
     private func sure(_ c: Int) -> some View {
         let candidate = recorder.state?.top.first { $0.tuneID == c }
-        let name = candidate?.name ?? tr("Tune \(c)")
+        let name = recorder.known(c).name ?? tr("Tune \(c)")
+        let type = recorder.known(c).type
         return VStack(alignment: .leading, spacing: 8) {
-            Button { openTune = TuneRef(id: c, name: name, type: candidate?.type, statusKnown: false) } label: {
+            Button { openTune = TuneRef(id: c, name: name, type: type, statusKnown: false) } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 30)).foregroundStyle(CeolTokens.success)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(name).font(.ceol(size: 22, weight: .semibold))
                             .foregroundStyle(CeolTokens.textColor).multilineTextAlignment(.leading)
-                        if let candidate {
-                            Text([candidate.type.map(TunesWords.type), candidate.outside && recorder.instanceID != nil ? tr("new to this session") : nil]
+                        if candidate != nil || type != nil {
+                            Text([type.map(TunesWords.type), candidate?.outside == true && recorder.instanceID != nil ? tr("new to this session") : nil]
                                 .compactMap { $0 }.joined(separator: " · "))
                                 .font(.ceol(size: 13)).foregroundStyle(CeolTokens.textMuted)
                         }
@@ -628,14 +739,14 @@ struct ListenMeterView: View {
         return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(c.name ?? tr("Tune \(c.tuneID)")).font(.ceol(size: 18, weight: .semibold))
-                    .foregroundStyle(CeolTokens.textColor).multilineTextAlignment(.leading)
+                    .foregroundStyle(CeolTokens.textColor).lineLimit(1).truncationMode(.tail)
                 // The names beside yours (the session's, the catalogue's), so two people
                 // at one session see why their meters name the tune differently.
                 let others = recorder.otherNames(for: c.tuneID)
                 if !others.isEmpty {
                     (Text("Also known as") + Text(verbatim: " " + others.joined(separator: ", ")))
                         .font(.ceol(size: 12)).italic().foregroundStyle(CeolTokens.textMuted)
-                        .multilineTextAlignment(.leading)
+                        .lineLimit(1)
                 }
                 Text([c.type.map(TunesWords.type), c.outside && recorder.instanceID != nil ? tr("new to this session") : nil, "\(Int((c.p * 100).rounded()))%"]
                     .compactMap { $0 }.joined(separator: " · "))
@@ -646,6 +757,7 @@ struct ListenMeterView: View {
             CertaintyBar(p: c.p, cell: 11)
         }
         .padding(.horizontal, 14).padding(.vertical, 12)
+        .frame(minHeight: Self.rowHeight)
         .background(CeolTokens.headerBg, in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(
             confirmed ? CeolTokens.success : shown ? CeolTokens.primary : CeolTokens.borderColor, lineWidth: 1))
@@ -925,5 +1037,229 @@ struct RecordingsView: View {
             : String(format: "%d:%02d", seconds / 60, seconds % 60)
         let mb = Double(store.bytes(r)) / 1_000_000
         return "\(localizedDate(r.startedAt, Date.FormatStyle(date: .abbreviated, time: .shortened))) · \(length) · \(String(format: "%.0f MB", mb))"
+    }
+}
+
+/// "Give a hint" (spec 059): everything a person can tell the meter while it figures
+/// out the tune, behind its one button, in a sheet sized to what it holds (the web's
+/// HintSheet.svelte is the same). In order: the next tune has started; this isn't a
+/// tune (a song, an air, tuning); it's called … (a word or two of the name); this is
+/// a … (its type, a grid of every type; "Any type" clears one given). Each does its
+/// work and closes the sheet. Hints to come (common or not, the key) are more
+/// sections here.
+struct HintSheet: View {
+    let recorder: NightRecorder
+    /// "I know the name": the name sheet, in this one's place.
+    var knowName: () -> Void = {}
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    hintRow("forward.end", Text("The next tune has started"), id: "hint.next") { recorder.tuneChanged() }
+                        .disabled(!recorder.canSayNext)
+                    hintRow("pause.circle", Text("This isn't a tune") + Text(verbatim: " ")
+                        + Text("(song, air, tuning …)").font(.ceol(size: 15)).foregroundColor(CeolTokens.textMuted),
+                        id: "hint.notTune") { recorder.sayNotTune(true) }
+                    // the name sheet takes this one's place (no dismiss, which would close both)
+                    hintRow("keyboard", Text("I know the name"), id: "hint.name", closes: false) { knowName() }
+                    Text("This is a …").font(.ceol(size: 13, weight: .semibold)).foregroundStyle(CeolTokens.textMuted)
+                        .padding(.top, 8)
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                        ForEach(ListenWire.sayableTypes, id: \.self) { type in
+                            typeChip(type, TunesWords.type(type).capitalized)
+                        }
+                        if recorder.typeSaid != nil { typeChip(nil, tr("Any type")) }
+                    }
+                }
+                .padding(16)
+            }
+            .navigationTitle(tr("Give a hint"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(tr("Close")) { dismiss() }
+                }
+            }
+        }
+        .tint(CeolTokens.primary)
+        .presentationDetents([.fraction(0.75), .large])
+        // solid, so the green button under the sheet doesn't glow through its glass
+        .presentationBackground(CeolTokens.bgColor)
+    }
+
+    private func hintRow(_ icon: String, _ label: Text, id: String, closes: Bool = true,
+                         _ act: @escaping () -> Void) -> some View {
+        Button {
+            act()
+            if closes { dismiss() }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: icon).font(.system(size: 20)).frame(width: 26)
+                label.font(.ceol(size: 16, weight: .semibold)).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(CeolTokens.primary)
+            .padding(.horizontal, 14).frame(minHeight: 52)
+            .background(CeolTokens.headerBg, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(CeolTokens.primary, lineWidth: 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+    }
+
+    private func typeChip(_ type: String?, _ label: String) -> some View {
+        let on = type != nil && recorder.typeSaid == type
+        return Button {
+            if !on && type != recorder.typeSaid { recorder.sayType(type) }
+            dismiss()
+        } label: {
+            Text(label).font(.ceol(size: 15, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                .foregroundStyle(on ? .white : type == nil ? CeolTokens.primary : CeolTokens.textColor)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(on ? CeolTokens.primaryFill : CeolTokens.headerBg, in: RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(on ? CeolTokens.primaryFill : CeolTokens.borderColor, lineWidth: 1))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityIdentifier(type.map { "hint.type.\($0)" } ?? "hint.type.any")
+    }
+
+}
+
+/// Which sheet the figuring meter has open: the hints, or "I know the name".
+enum HintSheetShown: Identifiable {
+    case hints, name
+    var id: Self { self }
+}
+
+/// "I know the name" (spec 059), from the hint sheet: type the tune's name and pick it,
+/// matched as a session log matches typed text (the same server matcher, through GET
+/// /api/tunes/match, scoped to the night when there is one; the web's NameSheet.svelte
+/// is the same). A tune picked is "this is it", as a tapped candidate. Return takes the
+/// exact match when the text names one tune; otherwise, or for a name Ceol doesn't
+/// hold, "Listen for tunes called “…”" gives the words as a hint (the listener knows
+/// every tune on thesession.org by its main name).
+struct NameSheet: View {
+    let recorder: NightRecorder
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    @State private var q = ""
+    @State private var rows: [(id: Int, name: String, type: String?)] = []
+    @State private var exact = false
+    @State private var searching = false
+    @FocusState private var typing: Bool
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    TextField(tr("Type the tune’s name"), text: $q)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .submitLabel(.go).focused($typing)
+                        .onSubmit { Task { await enter() } }
+                        .padding(.horizontal, 12).frame(minHeight: 48)
+                        .background(CeolTokens.headerBg, in: RoundedRectangle(cornerRadius: 10))
+                        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(CeolTokens.borderColor, lineWidth: 1))
+                        .accessibilityIdentifier("name.q")
+                        .padding(.bottom, 4)
+                    ForEach(rows, id: \.id) { r in
+                        Button { pick(r.id, r.name, r.type) } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(r.name).font(.ceol(size: 17, weight: .semibold)).foregroundStyle(CeolTokens.textColor)
+                                if let type = r.type {
+                                    Text(TunesWords.type(type)).font(.ceol(size: 13)).foregroundStyle(CeolTokens.textMuted)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                            .padding(.horizontal, 14)
+                            .background(CeolTokens.headerBg, in: RoundedRectangle(cornerRadius: 10))
+                            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(CeolTokens.borderColor, lineWidth: 1))
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("name.row")
+                    }
+                    if !NameHint.words(q).isEmpty, !(exact && rows.count == 1) {
+                        Button(action: words) {
+                            Text("Listen for tunes called “\(q.trimmingCharacters(in: .whitespaces))”")
+                                .font(.ceol(size: 16, weight: .semibold)).foregroundStyle(CeolTokens.primary)
+                                .frame(maxWidth: .infinity, minHeight: 52)
+                                .background(CeolTokens.headerBg, in: RoundedRectangle(cornerRadius: 10))
+                                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(CeolTokens.primary, lineWidth: 1))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("name.words")
+                    }
+                    if searching && rows.isEmpty {
+                        Text("Searching…").font(.ceol(size: 14)).foregroundStyle(CeolTokens.textMuted)
+                    }
+                }
+                .padding(16)
+            }
+            .navigationTitle(tr("I know the name"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(tr("Close")) { dismiss() }
+                }
+            }
+        }
+        .tint(CeolTokens.primary)
+        .presentationDetents([.large])
+        .presentationBackground(CeolTokens.bgColor)
+        .onAppear { typing = true }
+        // the matcher on the text as it is typed, a moment after the last key
+        .task(id: q) {
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled else { return }
+            await match(q)
+        }
+    }
+
+    /// The session log's matcher for the text.
+    private func match(_ text: String) async {
+        let t = text.trimmingCharacters(in: .whitespaces)
+        guard t.count >= 2 else {
+            rows = []
+            exact = false
+            return
+        }
+        searching = true
+        var c = URLComponents()
+        c.path = "/api/tunes/match"
+        c.queryItems = [.init(name: "q", value: t), .init(name: "limit", value: "8")]
+        if let id = recorder.logsTo?.instanceID { c.queryItems?.append(.init(name: "instance", value: String(id))) }
+        if let type = recorder.typeSaid { c.queryItems?.append(.init(name: "prefer_type", value: type)) }
+        let answer = try? await app.getJSON(c.string ?? "")
+        guard text == q else { return }
+        rows = (answer?["results"]?.arrayValue ?? []).compactMap { r in
+            guard let id = r["tune_id"]?.intValue else { return nil }
+            let name = r["display_name"]?.stringValue ?? r["tune_name"]?.stringValue ?? tr("Tune \(id)")
+            return (id, name, r["tune_type"]?.stringValue)
+        }
+        exact = answer?["exact_match"]?.boolValue ?? false
+        searching = false
+    }
+
+    /// Return waits for the matcher's answer to the text as it stands, as the session
+    /// log's Enter does.
+    private func enter() async {
+        await match(q)
+        if exact, rows.count == 1 { pick(rows[0].id, rows[0].name, rows[0].type) } else if !NameHint.words(q).isEmpty { words() }
+    }
+
+    private func pick(_ id: Int, _ name: String, _ type: String?) {
+        recorder.tapNamed(id, name: name, type: type)
+        dismiss()
+    }
+
+    private func words() {
+        recorder.sayName(q.trimmingCharacters(in: .whitespaces))
+        dismiss()
     }
 }

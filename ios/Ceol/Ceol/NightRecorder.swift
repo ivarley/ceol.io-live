@@ -135,6 +135,28 @@ final class NightRecorder {
     /// A person said the tune has changed: shown as "may have changed" until the
     /// listener shows another tune (or nothing).
     private(set) var changedFrom: (tuneID: Int, name: String?)?
+    /// The type a person said the tune is ("jig"): the listener names only that type and
+    /// its like (ListenWire.typeFamily) until it is changed, cleared, or the set ends.
+    private(set) var typeSaid: String?
+    /// A word or two of the tune's name a person gave ("kesh"): the listener names only
+    /// tunes whose name has them (NameHint) until it is sure, the tune changes, or the
+    /// set ends.
+    private(set) var nameSaid: String?
+    /// Tunes a person named ("I know the name"), which may never have been candidates:
+    /// their names and types, for the meter and the log.
+    @ObservationIgnored private var named: [Int: (name: String, type: String?)] = [:]
+
+    /// A tune's name and type, from the candidates, else as a person named it.
+    func known(_ tuneID: Int) -> (name: String?, type: String?) {
+        if let c = state?.top.first(where: { $0.tuneID == tuneID }) { return (c.name, c.type) }
+        return (named[tuneID]?.name, named[tuneID]?.type)
+    }
+    /// A person said "this isn't a tune" (a song, say): nothing is named until this
+    /// time, or until they say so again or tap "Next tune"; nil, the meter is listening.
+    private(set) var notTuneUntil: Date?
+    @ObservationIgnored private var notTuneTimer: Task<Void, Never>?
+    /// "This isn't a tune" lasts this long, then the meter listens for a tune again.
+    nonisolated static let notTuneFor: TimeInterval = 60
     /// Whether the meter logs a tune by itself at 100%: the switch on the meter,
     /// remembered for the next night (on unless turned off). It says the tune is sure at
     /// 100% whatever the switch; the switch is whether that logs it (and only to a night).
@@ -181,9 +203,12 @@ final class NightRecorder {
         case figuring
         /// This tune, for sure (100%, or a person said so).
         case sure(Int)
+        /// A person said this isn't a tune: nothing is named for a minute.
+        case notTune
     }
 
     var showing: Showing {
+        if notTuneUntil != nil { return .notTune }
         if let c = confirmed { return .sure(c) }
         guard let s = state else { return .waiting }
         if s.notATune { return .noTune(s.none) }
@@ -427,6 +452,7 @@ final class NightRecorder {
         guard !stopped else { return }
         stopped = true
         ticker?.cancel()
+        notTuneTimer?.cancel()
         streamLink.stop()
         capture.stop()
         hearing = nil
@@ -439,12 +465,20 @@ final class NightRecorder {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
+    /// "I know the name": the tune picked is "this is it", as a tapped candidate.
+    func tapNamed(_ tuneID: Int, name: String, type: String?) {
+        named[tuneID] = (name, type)
+        tapThis(tuneID)
+    }
+
     func tapThis(_ tuneID: Int, auto: Bool = false) {
         confirmed = tuneID
         approved = auto ? nil : tuneID
         confirmedAfterMs = state?.tMs ?? 0
         changedFrom = nil
         send(ListenWire.tapThis(tuneID: tuneID, shown: state?.top.map(\.tuneID) ?? [], auto: auto))
+        // a name given has found its tune
+        clearName()
         remember(tuneID)
         // a person's tap on the tune the meter already logged is its check
         if !auto, logged == tuneID { checkLogged(tuneID) } else { logToNight(tuneID, auto: auto) }
@@ -465,6 +499,7 @@ final class NightRecorder {
             if approved != pick.tune { approved = nil }
             confirmedAfterMs = s.tMs
             changedFrom = nil
+            clearName()
             remember(pick.tune)
             meterLog.write("app", ListenWire.event(pick.log ? "sure" : "sure_again", ["tune_id": pick.tune, "t_ms": s.tMs]))
         }
@@ -472,8 +507,8 @@ final class NightRecorder {
 
     /// A tune it was sure of, into Recent Tunes Heard (spec 059).
     private func remember(_ tuneID: Int) {
-        let c = state?.top.first { $0.tuneID == tuneID }
-        RecentTunes.add(RecentTune(tuneID: tuneID, name: c?.name ?? tr("Tune \(tuneID)"), type: c?.type, heardAt: Date()))
+        let c = known(tuneID)
+        RecentTunes.add(RecentTune(tuneID: tuneID, name: c.name ?? tr("Tune \(tuneID)"), type: c.type, heardAt: Date()))
     }
 
     /// The tune to confirm by itself in this state, if any, and whether to log it.
@@ -544,13 +579,83 @@ final class NightRecorder {
     /// logged, checked or not; the listener lets go of it at once (ruled out for a
     /// while, a wider search) instead of waiting for its belief to fade, and the meter
     /// says so meanwhile.
+    /// While figuring, the tune it leans to has ended; after "This isn't a tune",
+    /// listen for a tune again.
     func tuneChanged() {
-        guard let c = confirmed else { return }
+        if notTuneUntil != nil { return sayNotTune(false) }
+        guard let c = confirmed ?? state.flatMap({ $0.shownCandidate ?? $0.top.first })?.tuneID else { return }
         let name = state?.top.first { $0.tuneID == c }?.name
         changedFrom = (c, name)
         confirmed = nil
         send(ListenWire.tapNone(shown: [c], why: "changed"))
         meterLog.write("app", ListenWire.event("tune_changed", ["tune_id": c, "t_ms": state?.tMs ?? 0]))
+        // the name given was the last tune's
+        clearName()
+    }
+
+    /// Whether "Next tune" has a tune to let go of.
+    var canSayNext: Bool { notTuneUntil != nil || confirmed != nil || !(state?.top.isEmpty ?? true) }
+
+    /// "It's a jig": only that type and its like; the same type again, or nil, any type.
+    func sayType(_ type: String?) {
+        let k = type?.lowercased()
+        typeSaid = k != nil && k != typeSaid ? k : nil
+        send(ListenWire.tapType(typeSaid))
+        meterLog.write("app", ListenWire.event("type_said", ["tune_type": typeSaid ?? NSNull(), "t_ms": state?.tMs ?? 0]))
+    }
+
+    /// "It's called kesh": only tunes whose name has those words; empty or nil, any name.
+    func sayName(_ name: String?) {
+        let text = (name ?? "").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        nameSaid = NameHint.words(text).isEmpty ? nil : text
+        send(ListenWire.tapName(nameSaid))
+        meterLog.write("app", ListenWire.event("name_said", ["name": nameSaid ?? NSNull(), "t_ms": state?.tMs ?? 0]))
+    }
+
+    /// Let go of a name given (it has done its work, or the tune has moved on).
+    private func clearName() {
+        if nameSaid != nil { sayName(nil) }
+    }
+
+    /// Let go of every hint given (the ✕ on "Listening for …", the end of a set).
+    func clearHints() {
+        clearName()
+        if typeSaid != nil { sayType(nil) }
+    }
+
+    /// A candidate fits the hints given: the listener lets go of those that don't at
+    /// its next state, and the meter shows that at once.
+    func allows(_ c: ListenState.Candidate) -> Bool {
+        if let typeSaid, !ListenWire.typeFamily(typeSaid).contains((c.type ?? "").lowercased()) { return false }
+        if let nameSaid, !NameHint.matches(NameHint.words(nameSaid), c.name) { return false }
+        return true
+    }
+
+    /// The listener said the name given matches no tune at all.
+    var noSuchName: Bool {
+        guard let nameSaid, let s = state else { return false }
+        return s.name == nameSaid && s.nameMatches == 0
+    }
+
+    /// "This isn't a tune" (on: nothing is named for a minute), or listen for a tune
+    /// again (off; `auto`: its minute was up). A type said goes with the set this ends;
+    /// in Log mode it ends the set as any stretch of no tune does.
+    func sayNotTune(_ on: Bool, auto: Bool = false) {
+        notTuneTimer?.cancel()
+        notTuneTimer = nil
+        notTuneUntil = on ? Date().addingTimeInterval(Self.notTuneFor) : nil
+        if on {
+            confirmed = nil
+            changedFrom = nil
+            notTuneTimer = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(Self.notTuneFor))
+                guard !Task.isCancelled, let self, self.notTuneUntil != nil else { return }
+                self.sayNotTune(false, auto: true)
+            }
+        }
+        send(ListenWire.tapNotTune(on, auto: auto))
+        meterLog.write("app", ListenWire.event("not_tune", ["on": on, "auto": auto, "t_ms": state?.tMs ?? 0]))
+        if on { clearHints() }
     }
 
     /// Nothing is being played as a tune and the night's last set is still open (it has a
@@ -582,7 +687,7 @@ final class NightRecorder {
     /// is provisional (source 'listen', confidence under 100) until a person checks it.
     private func logToNight(_ tuneID: Int, auto: Bool = false) {
         guard logged != tuneID, let night, let log = night.log else { return }
-        let c = state?.top.first { $0.tuneID == tuneID }
+        let c = known(tuneID)
         // someone else listening at the same session got there first: the latest set
         // already ends with it (or has it just before the tune that ends it)
         if Self.latestSetEndsWith(tuneID, log.ordered) {
@@ -595,7 +700,7 @@ final class NightRecorder {
             if !auto { checkLogged(tuneID) }
             return
         }
-        let name: JSONValue = c?.name.map(JSONValue.string) ?? .null
+        let name: JSONValue = c.name.map(JSONValue.string) ?? .null
         var payload: [String: JSONValue] = ["thesession_id": JSONValue(tuneID), "name": name]
         if auto {
             payload["source"] = "listen"
@@ -608,7 +713,7 @@ final class NightRecorder {
         loggedAuto = auto && loggedRow != nil
         logged = tuneID
         loggedAt[tuneID] = Date()
-        meterLog.write("app", ListenWire.event("logged", ["tune_id": tuneID, "outside": c?.outside == true, "auto": auto]))
+        meterLog.write("app", ListenWire.event("logged", ["tune_id": tuneID, "outside": state?.top.first { $0.tuneID == tuneID }?.outside == true, "auto": auto]))
     }
 
     /// Whether the night's latest set (the last one with tunes, open or ended) has this
@@ -631,12 +736,6 @@ final class NightRecorder {
         return latest.prefix(2).first { $0["tune_id"]?.intValue == tuneID }
     }
 
-    func tapNone() {
-        confirmed = nil
-        approved = nil
-        send(ListenWire.tapNone(shown: state?.top.map(\.tuneID) ?? []))
-    }
-
     /// The other names of a tune the meter names (the vocabulary's other_names: the
     /// session's and the catalogue's when yours leads); none for a tune outside it.
     func otherNames(for tuneID: Int) -> [String] {
@@ -647,6 +746,13 @@ final class NightRecorder {
         let vocab = night?.vocab
         state = vocab.map { v in s.named { v.byID[$0]?.displayName } } ?? s
         notATuneSteps = s.notATune ? notATuneSteps + 1 : 0
+        if notTuneUntil != nil {
+            // not a tune is a break between sets, in Log mode as any stretch of no tune
+            if selfConfirms, logsTo != nil, canEndSet { endSet(auto: true) }
+            return
+        }
+        // the set has ended: the hints given were for its tunes
+        if notATuneSteps >= Self.endSetAfterSteps { clearHints() }
         // no longer sure (another tune, nothing playing, or its belief has dropped): the
         // meter is figuring it out again
         if let c = confirmed, s.tMs > confirmedAfterMs + 4000,
@@ -1039,10 +1145,16 @@ nonisolated final class PhoneDeciding: Listening, @unchecked Sendable {
         else { return }
         let shown = (obj["shown"] as? [NSNumber] ?? []).map(\.intValue)
         let tune = (obj["tune_id"] as? NSNumber)?.intValue
+        let types = obj["types"] as? [String] ?? []
+        let on = obj["on"] as? Bool ?? false
+        let name = obj["name"] as? String
         queue.async { [self] in
             switch obj["action"] as? String {
             case "this": if let tune { decider?.tapThis(tune) }
             case "none": decider?.tapNone(shown: shown)
+            case "type": decider?.tapType(types)
+            case "not_tune": decider?.tapNotTune(on)
+            case "name": decider?.tapName(name)
             default: break
             }
         }

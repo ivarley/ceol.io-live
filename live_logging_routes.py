@@ -3714,6 +3714,42 @@ def _scope_or_404():
 
 
 @api_login_required
+def tunes_match():
+    """GET /api/tunes/match?q=&prefer_type=&limit=[&session=|&instance=]
+
+    The session log's matcher (`match_tune_core`, as /api/live/instances/<id>/match)
+    for a screen that may have no night: the meter's "I know the name" (spec 059).
+    Scoped, a session's own names count; unscoped, the catalogue alone.
+    -> {success, matched, exact_match, results:[...]}, the rows as live_match's.
+    """
+    q = (request.args.get("q") or "").strip()
+    prefer_type = (request.args.get("prefer_type") or "").strip() or None
+    try:
+        limit = min(20, max(1, int(request.args.get("limit", 8))))
+    except (ValueError, TypeError):
+        limit = 8
+    if len(q) < 2:
+        return jsonify(
+            {"success": True, "matched": False, "exact_match": False, "results": []}
+        )
+    conn = get_db_connection()
+    try:
+        cur = conn.cursor()
+        try:
+            session_id, _kind = _resolve_search_scope(cur)
+        except LookupError as e:
+            return (
+                jsonify({"success": False, "error": str(e), "code": "not_found"}),
+                404,
+            )
+        result = match_tune_core(cur, session_id, q, prefer_type, limit)
+        _personalize_match_rows(cur, result["results"])
+        return jsonify({"success": True, **result})
+    finally:
+        conn.close()
+
+
+@api_login_required
 def tunes_deep_search():
     """GET /api/tunes/deep-search?q=&type=&prefer_type=&mode=&limit=[&session=|&instance=]"""
     q, tune_type, prefer_type, mode, limit = _parse_deep_search_args()

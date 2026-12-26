@@ -106,6 +106,11 @@ export class Listening {
     this.tick = setInterval(() => {
       this.clockS = this.capture ? this.capture.captured() / SAMPLE_RATE : 0
       this.backlogS = this.link ? this.link.backlog() / SAMPLE_RATE : 0
+      // "this isn't a tune" counts down, and ends by itself
+      if (this.meter.notTune) {
+        this.meter.tick()
+        this.send(null)
+      }
     }, 500)
     this.phase = 'running'
   }
@@ -132,15 +137,19 @@ export class Listening {
 
   received(s) {
     const pick = this.meter.received(s)
+    for (const tap of this.meter.takeOutbox()) if (this.link) this.link.send(tap)
     this.lagS = (s.lag_ms || 0) / 1000
     this.version++
     if (pick) this.onSure(pick)
     this.onState(s)
   }
 
-  /** A tap to the service (from the meter's tapThis, tapNone, wrongTune or tuneChanged). */
+  /** A tap to the service (from the meter's tapThis, wrongTune, tuneChanged, sayName,
+   * sayType or sayNotTune). */
   send(message) {
     if (message && this.link) this.link.send(message)
+    // what the meter did by itself on the way ("not a tune" lets go of a type said)
+    for (const tap of this.meter.takeOutbox()) if (this.link) this.link.send(tap)
     this.version++
   }
 

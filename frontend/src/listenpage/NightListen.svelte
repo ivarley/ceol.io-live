@@ -147,7 +147,7 @@
     const meter = listening.meter
     const row = meter.loggedRow
     const wasLogged = meter.logged === c.tune_id
-    listening.send(meter.tapThis(c.tune_id))
+    listening.send(meter.tapThis(c.tune_id, c))
     // a person's tap on the tune the meter already logged is its check
     if (wasLogged && logging) {
       meter.loggedAuto = false
@@ -205,6 +205,7 @@
     if (listening.error) headline = listening.error
     else if (showing === 'waiting') headline = t('Starting up…')
     else if (showing === 'noTune') headline = t('No tune playing')
+    else if (showing === 'notTune') headline = t('Not a tune')
     else if (showing === 'figuring') headline = t('Figuring out the tune…')
     else headline = meter.confirmedName || t('Tune {id}', { id: meter.confirmed })
     return {
@@ -270,7 +271,7 @@
       {:else if listening.recording === 'refused'}
         <p class="lp-error" id="nl-not-recording">{t("This night isn't being recorded: Ceol's server couldn't add it to the night's recordings.")}</p>
       {/if}
-      <MeterView {listening} night onTapThis={tapThis} onWrong={wrong} onRight={right} onOpen={openTune}>
+      <MeterView {listening} night {instanceId} onTapThis={tapThis} onWrong={wrong} onRight={right} onOpen={openTune}>
         {#snippet noTune()}
           {#if view.canEndSet}
             <button type="button" class="lp-action" id="nl-endset-big" onclick={onEndSet}>{t('End the set')}</button>

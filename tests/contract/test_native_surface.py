@@ -103,6 +103,8 @@ CHECKED_GETS = [
         "/api/live/instances/{session_instance_id}/match",
         "/api/live/instances/1/match?q=the%20kesh&prefer_type=jig&limit=3",
     ),
+    ("/api/tunes/match", "/api/tunes/match?q=cooley"),
+    ("/api/tunes/match", "/api/tunes/match?q=the%20kesh&instance=1&limit=3"),
     (
         "/api/session-instances/{session_instance_id}/recordings",
         "/api/session-instances/1/recordings",

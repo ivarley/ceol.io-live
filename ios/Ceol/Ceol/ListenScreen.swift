@@ -92,12 +92,13 @@ struct ListenScreen: View {
                 VStack(alignment: .leading, spacing: 20) {
                     if let recorder = app.recorder {
                         ListenMeterView(recorder: recorder, context: context)
-                        if !recorder.isLogging { recentLink }
+                        if !recorder.isLogging, !RecentTunes.all.isEmpty { recentLink }
                     } else {
                         ListenStartView(logging: app.pendingLog) { recording in
                             app.startListening(logging: app.pendingLog, recording: recording)
                         }
-                        recentLink
+                        // nothing heard yet: no Recent Tunes Heard at all
+                        if !RecentTunes.all.isEmpty { recentLink }
                     }
                 }
                 .padding(16)

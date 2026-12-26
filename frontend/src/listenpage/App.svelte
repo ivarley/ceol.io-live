@@ -38,7 +38,7 @@
   }
 
   function tapThis(c) {
-    listening.send(listening.meter.tapThis(c.tune_id))
+    listening.send(listening.meter.tapThis(c.tune_id, c))
     remember(c)
   }
 
@@ -130,15 +130,14 @@
   </div>
 
   {#if phase !== 'running'}
-    <p class="lp-intro">{t('Tell me what tune is playing. Nothing is logged unless you say so.')}</p>
-    <p class="lp-note">{t("Ceol's server does the listening. Keep this page open and on screen: switching to another app can cut off the microphone.")}</p>
+    <p class="lp-note">{t("Listen on Ceol's server.")}</p>
     {#if listening.error}<p class="lp-error" role="alert" id="lp-error">{listening.error}</p>{/if}
     <button type="button" class="lp-start" id="lp-start" onclick={start} disabled={phase === 'starting'}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0" /><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4" /></svg>
       {phase === 'starting' ? t('Starting…') : t('Start Listening')}
     </button>
   {:else}
-    <MeterView {listening} night={!!context && context.kind === 'night'} onTapThis={tapThis} onOpen={openTune}>
+    <MeterView {listening} night={!!context && context.kind === 'night'} instanceId={context && context.kind === 'night' ? context.instance_id : null} onTapThis={tapThis} onOpen={openTune}>
       {#snippet sure(tune)}
         {#key tune.id}
           <TunebookBox tuneId={tune.id} />
@@ -162,9 +161,10 @@
     <p class="lp-note" id="lp-elsewhere"><a href={elsewhere} target="_blank" rel="noopener">{t('Open this tune on thesession.org')}</a></p>
   {/if}
 
+  {#if recent.length}
   <div class="lp-recent-head">
     <h3 class="kit-group-head">{t('Recent Tunes Heard')}</h3>
-    {#if recent.length}<button type="button" class="lp-link" id="lp-recent-clear" onclick={clearRecent}>{t('Clear')}</button>{/if}
+    <button type="button" class="lp-link" id="lp-recent-clear" onclick={clearRecent}>{t('Clear')}</button>
   </div>
   <div class="lp-recent" id="lp-recent">
     {#each recent as r (r.heard_at + ':' + r.tune_id)}
@@ -175,8 +175,7 @@
         </span>
         {#if r.type}<span class="lp-type">{tuneTypeName(r.type)}</span>{/if}
       </button>
-    {:else}
-      <p class="lp-empty">{t('Nothing heard yet. Tunes the meter is sure of will be listed here.')}</p>
     {/each}
   </div>
+  {/if}
 </div>

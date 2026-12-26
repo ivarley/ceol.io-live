@@ -99,6 +99,7 @@ from api_person_tune_routes import (
     get_common_tunes,
 )
 from live_logging_routes import (
+    tunes_match,
     tunes_deep_search,
     tunes_thesession_search,
     tunes_incipit_image,
@@ -697,6 +698,7 @@ app.add_url_rule(
     apple_app_site_association,
 )
 # The one tune-search family (spec 052 A6), scoped by ?session= / ?instance=.
+app.add_url_rule("/api/tunes/match", "tunes_match", tunes_match, methods=["GET"])
 app.add_url_rule(
     "/api/tunes/deep-search", "tunes_deep_search", tunes_deep_search, methods=["GET"]
 )

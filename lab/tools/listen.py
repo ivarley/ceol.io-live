@@ -112,6 +112,33 @@ class LiveStore:
         self._file.close()
 
 
+# A name a person gives ("it's called kesh"): its words against a tune's name.
+NAME_SKIP = {"the", "a", "an"}
+# a name matching at most this many tunes has them all scored on every chunk
+# (ChunkScorer.extra), whatever the shortlist proposes
+NAME_SCORE_ALL = 60
+
+
+def name_words(text):
+    """A name's words, for matching: lower case, accents and apostrophes
+    gone ("Mason's" -> "masons"), and without "the", "a", "an"."""
+    import unicodedata
+
+    s = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode().lower()
+    s = s.replace("'", "").replace("\u2019", "")
+    words = "".join(c if c.isalnum() else " " for c in s).split()
+    return [w for w in words if w not in NAME_SKIP]
+
+
+def name_matches(hint_words, name):
+    """Every word given starts a word of the name ("kesh" -> "The Kesh",
+    "mason ap" -> "The Mason's Apron"). No words given, no match."""
+    if not hint_words:
+        return False
+    words = name_words(name)
+    return all(any(w.startswith(h) for w in words) for h in hint_words)
+
+
 class Models:
     """Everything a listener reads and never changes, loaded once and shared
     by every stream: the three trackers, the session's repertoire index, the
@@ -336,6 +363,15 @@ class Listener:
             rounds=getattr(m, "round_lengths", lambda tune_id: None) if change_rule == "rounds" else None)
         self.banned = {}          # tune -> until (ms of audio)
         self.widen_until = 0
+        # what a person says about what is playing: its type (the tunes of these
+        # types only, lower case; None, any) and that it isn't a tune (a song, a
+        # story: nothing named until they say otherwise)
+        self.only_types = None
+        self.not_tune = False
+        # a name a person gave: its words, and the tunes it matches (None, none
+        # given)
+        self.name_hint = None
+        self.named = None
         self.state = {"status": "waiting for audio", "t_ms": 0, "top": [], "none": 1.0, "history": []}
         self.lock = threading.Lock()
         self._states = open(os.path.join(out_dir, "states.jsonl"), "a")
@@ -385,7 +421,8 @@ class Listener:
         decoder, and the state."""
         from lab.analysis.tuneness import with_evidence
 
-        wide = t < self.widen_until
+        # a type said: the wide shortlist, as most of it is of other types
+        wide = t < self.widen_until or self.only_types is not None or self.named is not None
         if self.shortlist_sets is not None:
             top = 300 if wide else 100
             self.scorer.shortlists = [(None, top), (self.shortlist_sets, top)]
@@ -411,6 +448,16 @@ class Listener:
         from lab.bench.stream import NONE
 
         self.banned = {k: v for k, v in self.banned.items() if v > t}
+        if self.not_tune:
+            self._not_a_tune(t, chunk, wide, started)
+            return
+        if self._hinted():
+            chunk["scores"] = {k: v for k, v in chunk["scores"].items()
+                               if k in self.scorer.pinned or self._allowed(k)}
+            chunk["outside"] = [k for k in chunk.get("outside", []) if k in chunk["scores"]]
+            if "partly" in chunk:
+                chunk["partly"] = [k for k in chunk["partly"] if k in chunk["scores"]]
+            chunk["floor"] = min(chunk["scores"].values()) if chunk["scores"] else 0.0
         if self.banned:
             chunk["scores"] = {k: v for k, v in chunk["scores"].items() if k not in self.banned}
             chunk["outside"] = [k for k in chunk.get("outside", []) if k not in self.banned]
@@ -426,7 +473,8 @@ class Listener:
         none = next((p for s, p in belief if s == NONE), 0.0)
         top = [{"tune_id": int(s), "name": self.names.get(s), "type": self.types.get(s),
                 "p": round(p, 4), "outside": s in set(chunk.get("outside", []))}
-               for s, p in belief if s != NONE and s not in self.banned][:5]
+               for s, p in belief if s != NONE and s not in self.banned
+               and (not self._hinted() or s in self.scorer.pinned or self._allowed(s))][:5]
         hist = self.state["history"]
         now = None if shown == NONE else int(shown)
         changing = self.change_watch.step(t, dict(belief), now, none, getattr(self, "_period_ms", None))
@@ -441,8 +489,63 @@ class Listener:
                       "compute_ms": int(1000 * (time.time() - started)),
                       "timing": getattr(self, "timing", None),
                       "lag_ms": self._heard_ms() - t, "history": hist[-8:]}
+        self._say_hints()
         self._states.write(json.dumps({k: v for k, v in self.state.items() if k != "history"}) + "\n")
         self._states.flush()
+
+    def _say_hints(self):
+        """The state says what a person has said: the types it names only, and
+        the name given with how many tunes it matches."""
+        if self.only_types is not None:
+            self.state["types"] = sorted(self.only_types)
+        if self.named is not None:
+            self.state["name"] = self.name_hint
+            self.state["name_matches"] = len(self.named)
+
+    def _not_a_tune(self, t, chunk, wide, started):
+        """A person said this isn't a tune (a song, say): all belief on "not a
+        tune", nothing named, until they say otherwise (the client does after a
+        minute). The decoder starts again from there."""
+        from lab.bench.stream import NONE
+
+        self.decoder.confirm(NONE)
+        self.scorer.pinned = set()
+        self._held, self._held_steps = None, 0
+        self.state = {"status": "listening", "t_ms": t, "top": [], "none": 1.0,
+                      "tuneness": round(1 / (1 + np.exp(-chunk.get("tune_logodds", 0.0))), 3),
+                      "shown": None, "notes": chunk["n_notes"], "wide": wide, "changing": None,
+                      "not_tune": True, "compute_ms": int(1000 * (time.time() - started)),
+                      "timing": getattr(self, "timing", None),
+                      "lag_ms": self._heard_ms() - t, "history": self.state["history"][-8:]}
+        self._say_hints()
+        self._states.write(json.dumps({k: v for k, v in self.state.items() if k != "history"}) + "\n")
+        self._states.flush()
+
+    def _of_type(self, tune_id):
+        return (self.types.get(tune_id) or "").lower() in self.only_types
+
+    def _hinted(self):
+        return self.only_types is not None or self.named is not None
+
+    def _allowed(self, tune_id):
+        """Of the type said and its like, and matching the name given."""
+        if self.only_types is not None and not self._of_type(tune_id):
+            return False
+        return self.named is None or tune_id in self.named
+
+    def _hints_changed(self):
+        """After a type or a name: the scorer scores only tunes allowed, every
+        tune the name matches (a few), and the tunes believed now that are not
+        allowed are let go at once."""
+        from lab.bench.stream import NONE
+
+        hinted = self._hinted()
+        self.scorer.allow = self._allowed if hinted else None
+        named = self.named or set()
+        self.scorer.extra = {k for k in named if self._allowed(k)} if len(named) <= NAME_SCORE_ALL else set()
+        if hinted:
+            self.decoder.rule_out([s for s in getattr(self.decoder, "_ids", ())
+                                   if s != NONE and s not in self.scorer.pinned and not self._allowed(s)])
 
     def _heard_ms(self):
         if self.store is not None:
@@ -491,9 +594,28 @@ class Listener:
 
     # -- what a person says ------------------------------------------------
 
-    def tap(self, action, tune_id=None, shown=()):
+    def tap(self, action, tune_id=None, shown=(), types=None, on=None, why=None, name=None):
         t = self._heard_ms()
         with self.lock:
+            if action == "type":
+                # "it's a jig": only tunes of these types (the client sends the
+                # type and its like); none, any type again. The tunes believed
+                # now that are of another type are let go at once.
+                wanted = {str(x).lower() for x in (types or ()) if x}
+                self.only_types = wanted or None
+                self._hints_changed()
+            elif action == "name":
+                # "it's called kesh": only tunes whose name has those words, and
+                # those few scored whatever the shortlist says; none, any name
+                words = name_words(name)
+                self.name_hint = " ".join(str(name or "").split()) if words else None
+                self.named = {k for k, v in self.names.items() if name_matches(words, v)} if words else None
+                self._hints_changed()
+            elif action == "not_tune":
+                # "this isn't a tune": nothing is named until it is off again
+                self.not_tune = bool(on)
+                if self.not_tune:
+                    self.scorer.pinned = set()
             if action == "this" and tune_id is not None:
                 self.decoder.confirm(int(tune_id))
                 self.scorer.pinned = {int(tune_id)}
@@ -503,9 +625,18 @@ class Listener:
                 for x in ids:
                     self.banned[x] = t + int(self.rule_out_s * 1000)
                 self.widen_until = t + int(self.rule_out_s * 1000)
-            self._taps.write(json.dumps({"t_ms": t, "wall": time.time(), "action": action,
-                                         "tune_id": tune_id, "name": self.names.get(tune_id),
-                                         "shown": list(shown)}) + "\n")
+            line = {"t_ms": t, "wall": time.time(), "action": action, "tune_id": tune_id,
+                    "name": self.names.get(tune_id), "shown": list(shown)}
+            if action == "type":
+                line["types"] = sorted(self.only_types or ())
+            elif action == "name":
+                line["name_hint"] = self.name_hint
+                line["name_matches"] = None if self.named is None else len(self.named)
+            elif action == "not_tune":
+                line["on"] = self.not_tune
+            if why:
+                line["why"] = why
+            self._taps.write(json.dumps(line) + "\n")
             self._taps.flush()
 
     def close(self):

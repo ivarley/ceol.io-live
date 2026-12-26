@@ -4,7 +4,7 @@
 // the tunebook box, and the one thing an "Add a tune" search opened it for.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
-import { Meter, candidates, bar, addRecent, loadRecent, saveRecent, RECENT_KEY, RECENT_KEEP } from '../src/listenpage/meter.js'
+import { Meter, candidates, bar, addRecent, loadRecent, saveRecent, typeFamily, nameWords, nameMatches, RECENT_KEY, RECENT_KEEP, NOT_TUNE_FOR_MS, SAYABLE_TYPES } from '../src/listenpage/meter.js'
 
 const tune = (tune_id, p, extra = {}) => ({ tune_id, name: `Tune ${tune_id}`, type: 'reel', p, outside: false, ...extra })
 const st = (t_ms, top, extra = {}) => ({ type: 'state', status: 'listening', t_ms, top, none: 0.1, shown: top[0] ? top[0].tune_id : null, history: [], ...extra })
@@ -63,10 +63,56 @@ describe('the meter', () => {
     expect(m.confirmed).toBe(2)
   })
 
-  it('"None of these" rules out every candidate', () => {
+  // the cases the listener (lab/tests/test_listen_hints.py NAME_CASES) and the
+  // phone's Decider are held to as well
+  it.each([
+    ['kesh', 'The Kesh', true],
+    ['Kesh', 'Kesh Jig, The', true],
+    ['mason ap', "The Mason's Apron", true],
+    ['masons', 'The Mason’s Apron', true],
+    ['apron mason', "The Mason's Apron", true],
+    ['the', 'The Kesh', false],
+    ['esh', 'The Kesh', false],
+    ['cailin', 'An Cailín Rua', true],
+    ['', 'The Kesh', false],
+  ])('a name given, %j, matches %j by the start of its words: %s', (hint, name, want) => {
+    expect(nameMatches(nameWords(hint), name)).toBe(want)
+  })
+
+  it('a name given filters the candidates at once, and goes when it has found its tune', () => {
     const m = new Meter()
-    m.received(st(4000, [tune(1, 0.5), tune(2, 0.3)]))
-    expect(m.tapNone()).toEqual({ type: 'tap', action: 'none', shown: [1, 2] })
+    const kesh = tune(2, 0.3, { name: 'The Kesh', type: 'jig' })
+    m.received(st(4000, [tune(1, 0.5), kesh]))
+    expect(m.sayName('  kesh ')).toEqual({ type: 'tap', action: 'name', name: 'kesh' })
+    expect(m.allows(kesh)).toBe(true)
+    expect(m.allows(tune(1, 0.5))).toBe(false)
+    m.sayType('reel')
+    expect(m.allows(kesh)).toBe(false)
+    m.sayType('jig')
+    expect(m.allows(kesh)).toBe(true)
+    // sure: the name has done its work; the type stays for the set
+    m.tapThis(2)
+    expect(m.nameSaid).toBeNull()
+    expect(m.takeOutbox()).toEqual([{ type: 'tap', action: 'name', name: null }])
+    expect(m.typeSaid).toBe('jig')
+    // nothing but "the": no name
+    expect(m.sayName('the')).toEqual({ type: 'tap', action: 'name', name: null })
+  })
+
+  it('a name given goes when the next tune starts, and with the type when the set ends', () => {
+    const m = new Meter()
+    m.received(st(4000, [tune(1, 0.5)]))
+    m.sayName('kesh')
+    m.tuneChanged()
+    expect(m.takeOutbox()).toEqual([{ type: 'tap', action: 'name', name: null }])
+    m.sayName('kesh')
+    m.sayType('jig')
+    for (let t = 8000; t <= 16000; t += 4000) m.received(st(t, [], { none: 0.9, shown: null }))
+    expect(m.hinted).toBe(false)
+    expect(m.takeOutbox()).toEqual([
+      { type: 'tap', action: 'name', name: null },
+      { type: 'tap', action: 'type', tune_type: null, types: [] },
+    ])
   })
 
   it('"Wrong tune" rules it out and never names it by itself again', () => {
@@ -87,6 +133,67 @@ describe('the meter', () => {
     expect(m.wasName).toBe('Tune 1')
     m.received(st(12000, [tune(3, 0.5)]))
     expect(m.wasName).toBeNull()
+  })
+
+  it('"Next tune" while figuring lets go of the tune it leans to', () => {
+    const m = new Meter()
+    expect(m.canSayNext).toBe(false)
+    m.received(st(4000, [tune(1, 0.6), tune(2, 0.3)], { shown: 1 }))
+    expect(m.canSayNext).toBe(true)
+    expect(m.tuneChanged()).toEqual({ type: 'tap', action: 'none', shown: [1], why: 'changed' })
+    expect(m.wasName).toBe('Tune 1')
+    expect(m.showing).toBe('figuring')
+  })
+
+  it('a type said lets in its like, and the same type again clears it', () => {
+    expect(typeFamily('Hornpipe')).toEqual(['reel', 'hornpipe', 'march', 'barndance', 'strathspey'])
+    expect(typeFamily('slide')).toEqual(['jig', 'slide', 'slip jig'])
+    expect(typeFamily('three-two')).toEqual(['three-two'])
+    const m = new Meter()
+    expect(m.sayType('Jig')).toEqual({ type: 'tap', action: 'type', tune_type: 'jig', types: ['jig', 'slide', 'slip jig'] })
+    expect(m.typeSaid).toBe('jig')
+    expect(m.sayType('reel').types).toContain('march')
+    expect(m.sayType('reel')).toEqual({ type: 'tap', action: 'type', tune_type: null, types: [] })
+    expect(m.typeSaid).toBeNull()
+  })
+
+  it('a type said goes when the set ends', () => {
+    const m = new Meter()
+    m.sayType('jig')
+    m.received(st(4000, [tune(1, 0.5)]))
+    for (let t = 8000; t <= 16000; t += 4000) m.received(st(t, [], { none: 0.9, shown: null }))
+    expect(m.typeSaid).toBeNull()
+    expect(m.takeOutbox()).toEqual([{ type: 'tap', action: 'type', tune_type: null, types: [] }])
+    expect(m.takeOutbox()).toEqual([])
+  })
+
+  it('"This isn\'t a tune" names nothing for a minute, until said again or next', () => {
+    const m = new Meter()
+    m.received(st(4000, [tune(1, 0.999)]), 0)
+    expect(m.showing).toBe('sure')
+    m.sayType('reel')
+    expect(m.toggleNotTune(1000)).toEqual({ type: 'tap', action: 'not_tune', on: true })
+    expect(m.showing).toBe('notTune')
+    expect(m.confirmed).toBeNull()
+    expect(m.canSayNext).toBe(true)
+    // it lets go of the type said
+    expect(m.takeOutbox()).toEqual([{ type: 'tap', action: 'type', tune_type: null, types: [] }])
+    expect(m.notTuneLeftS(1000)).toBe(60)
+    expect(m.notTuneLeftS(43500)).toBe(18)
+    // a tune heard meanwhile is not named
+    expect(m.received(st(8000, [tune(1, 0.999)], { not_tune: true }), 30000)).toBeNull()
+    expect(m.showing).toBe('notTune')
+    // its minute is up: it listens again by itself
+    m.tick(NOT_TUNE_FOR_MS + 1000)
+    expect(m.notTune).toBe(false)
+    expect(m.takeOutbox()).toEqual([{ type: 'tap', action: 'not_tune', on: false, auto: true }])
+    // the button again ends it
+    m.toggleNotTune(100000)
+    expect(m.toggleNotTune(101000)).toEqual({ type: 'tap', action: 'not_tune', on: false })
+    // and so does next
+    m.toggleNotTune(102000)
+    expect(m.tuneChanged()).toEqual({ type: 'tap', action: 'not_tune', on: false })
+    expect(m.notTune).toBe(false)
   })
 
   it('shows every strong candidate and at most two weak ones', () => {
@@ -177,6 +284,12 @@ describe('the Listen page', () => {
     localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) }
     vi.stubGlobal('localStorage', localStorage)
     fetchSpy = vi.fn(async (url, opts = {}) => {
+      if (url.startsWith('/api/tunes/match?')) {
+        const q = new URLSearchParams(url.split('?')[1]).get('q')
+        if (q === 'the kesh') return json({ success: true, exact_match: true, results: [{ tune_id: 55, tune_name: 'The Kesh', tune_type: 'jig' }] })
+        if (q === 'kesh') return json({ success: true, exact_match: false, results: [{ tune_id: 55, tune_name: 'The Kesh', tune_type: 'jig' }, { tune_id: 56, tune_name: 'Kesh Hornpipe', tune_type: 'hornpipe' }] })
+        return json({ success: true, exact_match: false, results: [] })
+      }
       if (url.startsWith('/api/tunes/')) return json({ success: true, session_tune: { person_tune_status: { on_list: false } } })
       if (url === '/api/my-tunes') return json({ success: true, person_tune: { learn_status: JSON.parse(opts.body).learn_status, heard_count: 1 } })
       if (url.startsWith('/api/live/instances/')) return json({ success: true })
@@ -203,8 +316,10 @@ describe('the Listen page', () => {
   it('first paints ready to start, with nothing heard yet', () => {
     const { container } = render(App, { props: { payload: { context: null } } })
     expect(container.querySelector('#lp-start').textContent).toContain('Start Listening')
+    expect(container.textContent).toContain("Listen on Ceol's server.")
     expect(container.querySelector('#lp-back')).toBeNull()
-    expect(container.querySelector('#lp-recent').textContent).toContain('Nothing heard yet')
+    // nothing heard yet: no Recent Tunes Heard at all
+    expect(container.querySelector('#lp-recent')).toBeNull()
   })
 
   it('says so when the microphone is refused', async () => {
@@ -240,7 +355,9 @@ describe('the Listen page', () => {
 
   it('shows the candidates and sends a tap when one is chosen', async () => {
     const { container } = await startAndHear({}, st(4000, [tune(1, 0.6), tune(2, 0.3)]))
-    await waitFor(() => expect(container.querySelectorAll('.lp-row')).toHaveLength(2))
+    await waitFor(() => expect(container.querySelectorAll('.lp-row:not(.is-empty)')).toHaveLength(2))
+    // always five rows tall
+    expect(container.querySelectorAll('.lp-row')).toHaveLength(5)
     await fireEvent.click(container.querySelectorAll('.lp-row')[1])
     expect(links[0].sent).toEqual([{ type: 'tap', action: 'this', tune_id: 2, shown: [1, 2] }])
     await waitFor(() => expect(container.querySelector('#lp-sure-name').textContent).toBe('Tune 2'))
@@ -259,6 +376,94 @@ describe('the Listen page', () => {
     expect(JSON.parse(add[1].body)).toEqual({ thesession_id: 7, learn_status: 'learning' })
     // no context: nothing else to offer
     expect(container.querySelector('#lp-action')).toBeNull()
+  })
+
+  it('while figuring: one "Give a hint" button, and the hint sheet', async () => {
+    const hist = [{ tune_id: 9, name: 'Tune 9', from_ms: 0 }]
+    const top = [tune(1, 0.6), tune(2, 0.3, { name: 'The Kesh', type: 'jig' })]
+    const { container } = await startAndHear({}, st(4000, top, { history: hist }))
+    await waitFor(() => expect(container.querySelector('#lp-give-hint')).toBeTruthy())
+    expect(container.textContent).toContain('Shown so far')
+    expect(container.textContent).not.toContain('None of these')
+    const sheet = async () => {
+      await fireEvent.click(container.querySelector('#lp-give-hint'))
+      await waitFor(() => expect(document.querySelector('#lp-hints')).toBeTruthy())
+      return document.querySelector('#lp-hints')
+    }
+    const closed = () => waitFor(() => expect(document.querySelector('#lp-hints')).toBeNull())
+    // the next tune has started
+    expect((await sheet()).textContent).toContain('(song, air, tuning …)')
+    await fireEvent.click(document.querySelector('#lp-hint-next'))
+    expect(links[0].sent.at(-1)).toEqual({ type: 'tap', action: 'none', shown: [1], why: 'changed' })
+    await closed()
+    // this is a …: every type; the candidates follow at once
+    await sheet()
+    const types = [...document.querySelectorAll('.lp-hint-chip[data-type]')]
+    expect(types.map((b) => b.dataset.type)).toEqual(SAYABLE_TYPES)
+    await fireEvent.click(types.find((b) => b.dataset.type === 'jig'))
+    expect(links[0].sent.at(-1)).toEqual({ type: 'tap', action: 'type', tune_type: 'jig', types: ['jig', 'slide', 'slip jig'] })
+    await closed()
+    await waitFor(() => expect(container.querySelector('#lp-hints-said').textContent).toContain('Listening for jigs'))
+    expect(container.querySelector('#lp-link').nextElementSibling.id).toBe('lp-hints-said')
+    expect([...container.querySelectorAll('.lp-row-name')].map((n) => n.textContent)).toEqual(['The Kesh'])
+    // I know the name: typed as into a session log, by the same matcher; a name Ceol
+    // doesn't hold goes to the listener as words
+    await sheet()
+    await fireEvent.click(document.querySelector('#lp-hint-name'))
+    await waitFor(() => expect(document.querySelector('#lp-name-q')).toBeTruthy())
+    const q = document.querySelector('#lp-name-q')
+    await fireEvent.input(q, { target: { value: 'kesh' } })
+    await waitFor(() => expect(document.querySelectorAll('.lp-name-row:not(.lp-name-words)')).toHaveLength(2))
+    expect(fetchSpy.mock.calls.some(([u]) => u.startsWith('/api/tunes/match?') && u.includes('prefer_type=jig'))).toBe(true)
+    await fireEvent.click(document.querySelector('#lp-name-words'))
+    expect(links[0].sent.at(-1)).toEqual({ type: 'tap', action: 'name', name: 'kesh' })
+    await waitFor(() => expect(document.querySelector('#lp-name-q')).toBeNull())
+    await waitFor(() => expect(container.querySelector('#lp-hints-said').textContent).toContain('Listening for jigs called “kesh”'))
+    // a name nothing has, as the listener says
+    links[0].onState(st(8000, [], { history: hist, name: 'kesh', name_matches: 0 }))
+    await waitFor(() => expect(container.querySelector('#lp-hints-said').textContent).toContain('No tune’s name has “kesh”'))
+    // ✕ clears every hint
+    await fireEvent.click(container.querySelector('#lp-hints-clear'))
+    expect(links[0].sent.slice(-2)).toEqual([
+      { type: 'tap', action: 'name', name: null },
+      { type: 'tap', action: 'type', tune_type: null, types: [] },
+    ])
+    await waitFor(() => expect(container.querySelector('#lp-hints-said')).toBeNull())
+    // this isn't a tune: a minute counting down; the button again listens again
+    links[0].onState(st(12000, top, { history: hist }))
+    await sheet()
+    await fireEvent.click(document.querySelector('#lp-hint-not-tune'))
+    expect(links[0].sent.at(-1)).toEqual({ type: 'tap', action: 'not_tune', on: true })
+    await waitFor(() => expect(container.querySelector('#lp-meter').dataset.showing).toBe('notTune'))
+    expect(container.querySelector('#lp-not-tune-left').textContent).toMatch(/Listening for a tune again in [01]:\d\d/)
+    await fireEvent.click(container.querySelector('#lp-not-tune'))
+    expect(links[0].sent.at(-1)).toEqual({ type: 'tap', action: 'not_tune', on: false })
+    await waitFor(() => expect(container.querySelector('#lp-meter').dataset.showing).toBe('figuring'))
+  })
+
+  it('"I know the name": a tune picked, or named exactly, is this is it', async () => {
+    const { container } = await startAndHear({}, st(4000, [tune(1, 0.6), tune(2, 0.3)]))
+    await waitFor(() => expect(container.querySelector('#lp-give-hint')).toBeTruthy())
+    await fireEvent.click(container.querySelector('#lp-give-hint'))
+    await waitFor(() => expect(document.querySelector('#lp-hint-name')).toBeTruthy())
+    await fireEvent.click(document.querySelector('#lp-hint-name'))
+    await waitFor(() => expect(document.querySelector('#lp-name-q')).toBeTruthy())
+    const q = document.querySelector('#lp-name-q')
+    await fireEvent.input(q, { target: { value: 'the kesh' } })
+    await waitFor(() => expect(document.querySelectorAll('.lp-name-row:not(.lp-name-words)')).toHaveLength(1))
+    // named exactly: no "listen for tunes called" row
+    expect(document.querySelector('#lp-name-words')).toBeNull()
+    // Enter takes the exact match
+    await fireEvent.submit(q.closest('form'))
+    await waitFor(() => expect(links[0].sent.at(-1)).toEqual({ type: 'tap', action: 'this', tune_id: 55, shown: [1, 2] }))
+    await waitFor(() => expect(container.querySelector('#lp-sure-name').textContent).toBe('The Kesh'))
+  })
+
+  it('once sure, what was shown so far is put away', async () => {
+    const hist = [{ tune_id: 9, name: 'Tune 9', from_ms: 0 }]
+    const { container } = await startAndHear({}, st(4000, [tune(7, 0.999)], { history: hist }))
+    await waitFor(() => expect(container.querySelector('#lp-meter').dataset.showing).toBe('sure'))
+    expect(container.textContent).not.toContain('Shown so far')
   })
 
   it('"Wrong tune" goes back to figuring and tells the listener', async () => {

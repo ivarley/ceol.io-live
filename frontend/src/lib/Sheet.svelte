@@ -35,6 +35,9 @@
     // happening, and it buries whatever you opened it from. A Sheet is for a task
     // with enough in it to fill a screen; this is for the ones without.
     compact = false,
+    // Docked to the bottom of the screen on phones, as tall as its content (to 85%),
+    // for a few quick choices made one-handed; a centred card on desktop.
+    bottom = false,
     back = null, // label for a back chevron ("< Label") replacing Cancel
     cancelLabel = t('Cancel'),
     onCancel = () => {}, // abandon: Cancel button, back chevron, scrim tap, Escape
@@ -75,7 +78,7 @@
 <BitsDialog.Root bind:open onOpenChange={handleOpenChange}>
   <BitsDialog.Portal>
     <BitsDialog.Overlay class="kit-sheet-scrim" />
-    <BitsDialog.Content class="kit-sheet kit-sheet-{desktop}{compact ? ' kit-sheet-compact' : ''}" preventScroll={false} aria-describedby={undefined}>
+    <BitsDialog.Content class="kit-sheet kit-sheet-{desktop}{compact ? ' kit-sheet-compact' : ''}{bottom ? ' kit-sheet-bottom' : ''}" preventScroll={false} aria-describedby={undefined}>
       <header class="kit-sheet-head">
         {#if back != null}
           <button type="button" class="kit-sheet-back" onclick={cancel}><Chevron dir="left" size={15} /> {back}</button>
@@ -137,6 +140,14 @@
       border: 1px solid var(--border-color, #ddd);
       border-radius: var(--r-lg, 12px);
       box-shadow: var(--shadow-lg, 0 8px 30px rgba(0, 0, 0, 0.45));
+    }
+    :global(.kit-sheet.kit-sheet-bottom) {
+      inset: auto 0 0 0;
+      max-height: 85vh;
+      border-top: 1px solid var(--border-color, #ddd);
+      border-radius: var(--r-lg, 12px) var(--r-lg, 12px) 0 0;
+      box-shadow: var(--shadow-lg, 0 -8px 30px rgba(0, 0, 0, 0.45));
+      padding-bottom: env(safe-area-inset-bottom, 0);
     }
   }
 

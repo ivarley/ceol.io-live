@@ -8,6 +8,9 @@
 //   srv -> {"type":"ack","have":N}            contiguous samples held
 //   srv -> {"type":"state",…}                 every 4 s of audio: what it thinks is playing
 //   app -> {"type":"tap","action":"this"|"none",…}, {"type":"skip","to":N}, {"type":"stop"}
+//   app -> {"type":"tap","action":"type","tune_type":…,"types":[…]}   only these types
+//   app -> {"type":"tap","action":"not_tune","on":true|false}         not a tune: name nothing
+//   app -> {"type":"tap","action":"name","name":…|null}               only tunes with those words
 //
 // Listening on the phone ("heard" mode, spec 053): the phone hears for itself
 // (CeolHearing) and sends what it heard instead of the audio; the service only decides.
@@ -71,6 +74,47 @@ public enum ListenWire {
         var object: [String: Any] = ["type": "tap", "action": "none", "shown": shown]
         if let why { object["why"] = why }
         return json(object)
+    }
+
+    /// "It's a jig": only tunes of this type and its like (typeFamily); nil, any type.
+    public static func tapType(_ type: String?) -> String {
+        let k = type?.lowercased()
+        return json(["type": "tap", "action": "type", "tune_type": k ?? NSNull(), "types": typeFamily(k)])
+    }
+
+    /// "It's called kesh": only tunes whose name has those words; nil, any name.
+    public static func tapName(_ name: String?) -> String {
+        json(["type": "tap", "action": "name", "name": name ?? NSNull()])
+    }
+
+    /// "This isn't a tune" (on), or listen for a tune again (off; `auto`: its minute
+    /// was up).
+    public static func tapNotTune(_ on: Bool, auto: Bool = false) -> String {
+        var object: [String: Any] = ["type": "tap", "action": "not_tune", "on": on]
+        if auto { object["auto"] = true }
+        return json(object)
+    }
+
+    /// Every type thesession.org files tunes under, the commonest first: the types a
+    /// person can say (the hint sheet's "This is a …").
+    public static let sayableTypes = [
+        "reel", "jig", "hornpipe", "polka", "slide", "slip jig", "march", "waltz",
+        "barndance", "strathspey", "mazurka", "three-two",
+    ]
+    /// A type said lets in the types like it: a reel may be played as a hornpipe or a
+    /// march, a jig as a slide or a slip jig (thesession.org files hop jigs as slip jigs).
+    public static let typeFamilies: [[String]] = [
+        ["reel", "hornpipe", "march", "barndance", "strathspey"],
+        ["jig", "slide", "slip jig"],
+        ["polka"],
+        ["waltz", "mazurka"],
+        ["three-two"],
+    ]
+
+    /// The type and its like, lower case (the web's meter.js typeFamily).
+    public static func typeFamily(_ type: String?) -> [String] {
+        guard let k = type?.lowercased(), !k.isEmpty else { return [] }
+        return typeFamilies.first { $0.contains(k) } ?? [k]
     }
 
     // MARK: The meter log
@@ -259,9 +303,16 @@ public struct ListenState: Decodable, Sendable, Equatable {
     public internal(set) var changing: Changing?
     public let status: String
     public let computeMs: Int?
+    /// The listener is naming nothing: a person said what is playing isn't a tune.
+    public let notTune: Bool
+    /// The types the listener names only, when a person said one.
+    public let types: [String]?
+    /// The name a person gave, and how many tunes it matches (0: none has it).
+    public let name: String?
+    public let nameMatches: Int?
 
     enum CodingKeys: String, CodingKey {
-        case tMs = "t_ms", top, none, tuneness, shown, history, changing, status, computeMs = "compute_ms"
+        case tMs = "t_ms", top, none, tuneness, shown, history, changing, status, computeMs = "compute_ms", notTune = "not_tune", types, name, nameMatches = "name_matches"
     }
 
     public init(from decoder: any Decoder) throws {
@@ -275,6 +326,10 @@ public struct ListenState: Decodable, Sendable, Equatable {
         changing = try c.decodeIfPresent(Changing.self, forKey: .changing)
         status = try c.decodeIfPresent(String.self, forKey: .status) ?? ""
         computeMs = try c.decodeIfPresent(Int.self, forKey: .computeMs)
+        notTune = try c.decodeIfPresent(Bool.self, forKey: .notTune) ?? false
+        types = try c.decodeIfPresent([String].self, forKey: .types)
+        name = try c.decodeIfPresent(String.self, forKey: .name)
+        nameMatches = try c.decodeIfPresent(Int.self, forKey: .nameMatches)
     }
 
     /// The same state with the names this device knows put in: the service's are from

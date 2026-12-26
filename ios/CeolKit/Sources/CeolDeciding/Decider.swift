@@ -41,6 +41,17 @@ public final class Decider {
     // the listener's
     var banned: [Int: Int] = [:]       // tune -> until (ms of audio)
     var widenUntil = 0
+    /// What a person said about what is playing: its type (the tunes of these types
+    /// only, lower case; nil, any) and that it isn't a tune (nothing named).
+    public private(set) var onlyTypes: Set<String>?
+    /// A name a person gave (a word or two of it), and the tunes it matches (nil, none
+    /// given); those, when few, are scored every step whatever the shortlist says.
+    public private(set) var nameHint: String?
+    public private(set) var named: Set<Int>?
+    var extra = Set<Int>()
+    /// A name matching at most this many tunes has them all scored (lab: NAME_SCORE_ALL).
+    static let nameScoreAll = 60
+    public private(set) var notTune = false
     var heardMs = 0
     var history: [[String: Any]] = []
     /// The newest state, as the listening service sends it.
@@ -91,7 +102,8 @@ public final class Decider {
     {
         let started = Date()
         self.heardMs = heardMs ?? 0
-        let wide = t < widenUntil
+        // a type said: the wide shortlist, as most of it is of other types
+        let wide = t < widenUntil || hinted
         let ctx = frontends.map { notes[$0] ?? [] }
 
         // the shortlist: the whole corpus's best, then the session's own and the
@@ -111,6 +123,8 @@ public final class Decider {
         var tunes = [Int](), seen = Set<Int>()
         for p in recent.reversed() { for id in p where seen.insert(id).inserted { tunes.append(id) } }
         for id in pinned where !seen.contains(id) { tunes.append(id) }
+        for id in extra where !seen.contains(id) && !pinned.contains(id) { tunes.append(id) }
+        if hinted { tunes = tunes.filter { pinned.contains($0) || allowed($0) } }
         let heard = ctx.map { $0.filter { $0.t0 >= t - windowMs } }
         let queries = heard.filter { !$0.isEmpty }.map(Aligner.query)
         var scores = (queries.isEmpty || tunes.isEmpty) ? [Double]() : aligner.scores(tunes, queries)
@@ -130,6 +144,7 @@ public final class Decider {
 
         // what a person ruled out stays out for a while
         banned = banned.filter { $0.value > t }
+        if notTune { return namingNothing(t, nNotes: nNotes, logodds: logodds, wide: wide, started: started) }
         if !banned.isEmpty {
             let keepIdx = scored.indices.filter { banned[scored[$0]] == nil }
             scored = keepIdx.map { scored[$0] }
@@ -149,7 +164,10 @@ public final class Decider {
         let belief = decoder.belief(8)
         let none = belief.first { $0.state == notATune }?.p ?? 0
         let out = Set(outside)
-        let topList: [[String: Any]] = belief.filter { $0.state != notATune && banned[$0.state] == nil }.prefix(5)
+        let topList: [[String: Any]] = belief.filter {
+            $0.state != notATune && banned[$0.state] == nil
+                && (!hinted || pinned.contains($0.state) || allowed($0.state))
+        }.prefix(5)
             .map { b in
                 ["tune_id": b.state, "name": corpus.name(of: b.state) as Any, "type": corpus.type(of: b.state) as Any,
                  "p": pyRound(b.p, 4), "outside": out.contains(b.state)]
@@ -170,7 +188,82 @@ public final class Decider {
                  } as Any,
                  "compute_ms": Int(1000 * Date().timeIntervalSince(started)),
                  "lag_ms": self.heardMs - t, "history": Array(history.suffix(8))]
+        sayHints()
         return state
+    }
+
+    /// A person said this isn't a tune: all belief on "not a tune", nothing named,
+    /// until they say otherwise (lab: Listener._not_a_tune).
+    private func namingNothing(_ t: Int, nNotes: Int, logodds: Double, wide: Bool, started: Date) -> [String: Any] {
+        decoder.confirm(notATune)
+        pinned = []
+        state = ["status": "listening", "t_ms": t, "top": [Any](), "none": 1.0,
+                 "tuneness": pyRound(1 / (1 + exp(-logodds)), 3), "shown": NSNull(), "notes": nNotes,
+                 "wide": wide, "changing": NSNull(), "not_tune": true,
+                 "compute_ms": Int(1000 * Date().timeIntervalSince(started)),
+                 "lag_ms": heardMs - t, "history": Array(history.suffix(8))]
+        sayHints()
+        return state
+    }
+
+    private func ofType(_ tuneID: Int) -> Bool {
+        guard let onlyTypes else { return true }
+        return onlyTypes.contains((corpus.type(of: tuneID) ?? "").lowercased())
+    }
+
+    private var hinted: Bool { onlyTypes != nil || named != nil }
+
+    /// Of the type said and its like, and matching the name given.
+    private func allowed(_ tuneID: Int) -> Bool {
+        ofType(tuneID) && (named?.contains(tuneID) ?? true)
+    }
+
+    /// The state says what a person has said (lab: Listener._say_hints).
+    private func sayHints() {
+        if let onlyTypes { state["types"] = onlyTypes.sorted() }
+        if let named {
+            state["name"] = nameHint as Any
+            state["name_matches"] = named.count
+        }
+    }
+
+    /// After a type or a name (lab: Listener._hints_changed): the few tunes the name
+    /// matches are scored every step, and the tunes believed now that are not allowed
+    /// are let go at once.
+    private func hintsChanged() {
+        let n = named ?? []
+        extra = n.count <= Self.nameScoreAll ? n.filter { allowed($0) } : []
+        guard hinted else { return }
+        decoder.ruleOut(decoder.ids.filter { $0 != notATune && !pinned.contains($0) && !allowed($0) })
+    }
+
+    /// "It's a jig": only tunes of these types (the type and its like, as the meter
+    /// groups them); none, any type again. The tunes believed now of another type are
+    /// let go at once.
+    public func tapType(_ types: [String]) {
+        let wanted = Set(types.map { $0.lowercased() }.filter { !$0.isEmpty })
+        onlyTypes = wanted.isEmpty ? nil : wanted
+        hintsChanged()
+    }
+
+    /// "It's called kesh": only tunes whose name has those words, and those few
+    /// scored whatever the shortlist says; nil or empty, any name.
+    public func tapName(_ name: String?) {
+        let words = NameHint.words(name)
+        if words.isEmpty {
+            nameHint = nil
+            named = nil
+        } else {
+            nameHint = (name ?? "").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            named = Set((0..<corpus.tuneCount).map(corpus.tuneID(at:)).filter { NameHint.matches(words, corpus.name(of: $0)) })
+        }
+        hintsChanged()
+    }
+
+    /// "This isn't a tune": nothing is named until it is off again.
+    public func tapNotTune(_ on: Bool) {
+        notTune = on
+        if on { pinned = [] }
     }
 
     /// One step from a heard message's JSON (CeolHearing's `Heard.message()`).

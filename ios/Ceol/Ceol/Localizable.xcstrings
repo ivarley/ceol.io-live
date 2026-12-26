@@ -1816,6 +1816,16 @@
         }
       }
     },
+    "(song, air, tuning …)": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "(amhrán, aer, tiúnáil …)"
+          }
+        }
+      }
+    },
     "(the session's)": {
       "extractionState": "stale",
       "localizations": {
@@ -2662,7 +2672,6 @@
       }
     },
     "Any type": {
-      "extractionState": "stale",
       "localizations": {
         "ga": {
           "stringUnit": {
@@ -3458,6 +3467,16 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Glan an cuardach"
+          }
+        }
+      }
+    },
+    "Clear the hints": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Glan na leideanna"
           }
         }
       }
@@ -4911,6 +4930,16 @@
         }
       }
     },
+    "Give a hint": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tabhair leid"
+          }
+        }
+      }
+    },
     "Globally": {
       "localizations": {
         "ga": {
@@ -5128,6 +5157,16 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Tugaim air:"
+          }
+        }
+      }
+    },
+    "I know the name": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tá an t-ainm agam"
           }
         }
       }
@@ -5646,6 +5685,16 @@
         }
       }
     },
+    "Listen for tunes called “%@”": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Éist le foinn darb ainm “%@”"
+          }
+        }
+      }
+    },
     "Listen to identify tunes": {
       "localizations": {
         "ga": {
@@ -5676,6 +5725,48 @@
         }
       }
     },
+    "Listening for %@": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ag éisteacht le %@"
+          }
+        }
+      }
+    },
+    "Listening for %@ called “%@”": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Listening for %1$@ called “%2$@”"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ag éisteacht le %1$@ darb ainm “%2$@”"
+          }
+        }
+      }
+    },
+    "Listening for a tune again in %lld:%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Listening for a tune again in %1$lld:%2$@"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ag éisteacht le fonn arís i gceann %lld:%@"
+          }
+        }
+      }
+    },
     "Listening for the tune to end or a new tune to start…": {
       "extractionState": "stale",
       "localizations": {
@@ -5683,6 +5774,16 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Ag éisteacht go gcríochnóidh an fonn nó go dtosóidh fonn nua…"
+          }
+        }
+      }
+    },
+    "Listening for tunes called “%@”": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ag éisteacht le foinn darb ainm “%@”"
           }
         }
       }
@@ -7019,6 +7120,16 @@
         }
       }
     },
+    "No tune’s name has “%@”": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Níl “%@” in ainm aon fhoinn"
+          }
+        }
+      }
+    },
     "No visitors.": {
       "localizations": {
         "ga": {
@@ -7040,6 +7151,7 @@
       }
     },
     "None of these": {
+      "extractionState": "stale",
       "localizations": {
         "ga": {
           "stringUnit": {
@@ -7065,6 +7177,16 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Níl ina bhall"
+          }
+        }
+      }
+    },
+    "Not a tune": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ní fonn é"
           }
         }
       }
@@ -8973,6 +9095,16 @@
         }
       }
     },
+    "Searching…": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Á chuardach…"
+          }
+        }
+      }
+    },
     "See all": {
       "localizations": {
         "ga": {
@@ -10123,6 +10255,7 @@
       }
     },
     "Tell me what tune is playing. Nothing is logged unless you say so.": {
+      "extractionState": "stale",
       "localizations": {
         "ga": {
           "stringUnit": {
@@ -10299,6 +10432,16 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Na foinn is coitianta, de réir cé mhéad ceoltóir a bhfuil siad ina leabhar fonn acu ar thesession.org."
+          }
+        }
+      }
+    },
+    "The next tune has started": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tá an chéad fhonn eile tosaithe"
           }
         }
       }
@@ -10482,6 +10625,16 @@
         }
       }
     },
+    "This is a …": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Is … é seo"
+          }
+        }
+      }
+    },
     "This is one of their sessions — its tunes count towards their stats.": {
       "localizations": {
         "ga": {
@@ -10499,6 +10652,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seo an ceann atá in úsáid"
+          }
+        }
+      }
+    },
+    "This isn't a tune": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ní fonn é seo"
           }
         }
       }
@@ -10871,6 +11034,16 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Clóscríobh %@ chun deimhniú"
+          }
+        }
+      }
+    },
+    "Type the tune’s name": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Clóscríobh ainm an fhoinn"
           }
         }
       }

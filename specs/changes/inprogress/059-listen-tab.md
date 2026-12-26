@@ -76,6 +76,80 @@ Made by the product owner, 2026-10-11.
 
   Tapping the tune's name opens the tune (its sheet). Under the buttons, a logged tune
   says "Logged to the night", or "Logged to the night, not checked yet".
+- **Helping it while it figures** (2026-12-09, reworked 2026-12-26; web and iPhone
+  alike, the listener on the server and the phone's `Decider` the same). While it
+  figures there is **one button, "Give a hint"** (a lightbulb, Ceol green, full width
+  under the candidates), and it opens the **hint sheet** (web `HintSheet.svelte`,
+  docked to the bottom on a phone, the kit Sheet's `bottom`; iPhone `HintSheet` in
+  `RecorderViews.swift`). Each hint does its work and closes the sheet. In order
+  (`HINTS` in `meter.js`; a hint to come, common or not or the key, is another
+  section):
+  - **"The next tune has started"**: the tune it leans to (the one shown, else the
+    top candidate) has ended. The same tap as next under a sure tune (`tap none`,
+    `why: "changed"`); the listener usually hears the change itself, so it lives in
+    the sheet, not on the screen.
+  - **"This isn't a tune (song, air, tuning …)"**: the listener puts all belief on
+    "not a tune" and names nothing (`{type: "tap", action: "not_tune", on}`; the state
+    says `not_tune: true`). The meter shows "Not a tune" and counts down a minute
+    ("Listening for a tune again in 0:42"), then listens again by itself (`auto: true`
+    on the tap). Its button stays lit on that screen: tapping it again, or next,
+    listens again at once. The client keeps the minute; the listener only does as
+    told. The meter log keeps each start and end, labels for the tune-ness model. In
+    Log mode it is a stretch of no tune, so it ends the set as any break does. (First
+    built as "It's a song", ending at a pause then a tune; replaced before it shipped
+    as too specific.)
+  - **"I know the name"** (a row like the two above; a keyboard icon) opens the name
+    sheet (web `NameSheet.svelte`, iPhone `NameSheet`): type the name and pick the
+    tune, matched exactly as a session log matches typed text, by the same server
+    matcher (`match_tune_core`), through `GET /api/tunes/match` (the /api/tunes/*
+    family, scoped to the night when there is one, `prefer_type` the type given; in
+    the native surface as `matchTune`). A tune picked is "this is it", as a tapped
+    candidate (`tap this`; in Log mode it is logged, as a person's tap is). Enter
+    waits for the matcher's answer and takes the exact match when the text names
+    one tune. Otherwise, or for a tune Ceol doesn't hold yet (the listener knows
+    every tune on thesession.org; Ceol only those someone has added), "Listen for
+    tunes called “…”" sends the words as a hint: each word must start a word of the
+    tune's name, "the", "a", "an", apostrophes and accents aside (`name_words` /
+    `name_matches` in `lab/tools/listen.py`, `nameWords` / `nameMatches` in
+    `meter.js`, `NameHint` in CeolDeciding, held to the same cases). Only
+    thesession.org's main name is matched. A filter, as the type is, and the tunes it
+    matches, when 60 or fewer, are scored every step whatever the shortlist proposes
+    (`ChunkScorer.extra`). Wire: `{type: "tap", action: "name", name}`, `null` to
+    clear; the state carries `name` and `name_matches` (0: no tune has it, and the
+    meter says so in amber). The words go when the meter is sure, with next, with
+    "This isn't a tune", and when the set ends.
+  - **"This is a …"**: a grid of every type thesession.org files tunes under
+    (`SAYABLE_TYPES`, `ListenWire.sayableTypes`: reel, jig, hornpipe, polka, slide,
+    slip jig, march, waltz, barndance, strathspey, mazurka, three-two), the type given
+    lit, and "Any type" after them to clear it. A filter, not a weighting: only tunes
+    of that type *and its like* (`TYPE_FAMILIES`, `ListenWire.typeFamilies`: reel /
+    hornpipe / march / barndance / strathspey; jig / slide / slip jig, where
+    thesession.org files hop jigs; polka; waltz / mazurka; three-two); the tunes of
+    other types it believed are dropped, and it shortlists wide (300) while a hint
+    holds. Another type changes it; it goes when the set ends (three states of no
+    tune, as "End the set") and with "This isn't a tune". Wire: `{type: "tap", action:
+    "type", tune_type, types: [the family]}`, `types: []` to clear; the state carries
+    `types`. A tapped tune of another type still stands.
+  - The sheet's rows and type chips are filled (`--header-bg` / `headerBg`) and the
+    iPhone's sheet has a solid background, so the green button under it doesn't glow
+    through.
+  - **The hints given** show as one full-width line under the status line:
+    "Listening for jigs called “kesh”"; its ✕ clears them all. The candidates follow
+    a hint at once (`Meter.allows`, `NightRecorder.allows`), before the listener's next
+    state does the same.
+  - **"None of these" is gone.** It never worked well in use: the way to say the meter
+    is wrong is to wait for it to be sure and give a thumbs down.
+  - Old clients and an old service ignore what they don't know: additive.
+- **The meter's screens** (2026-12-26): one layout, kept alike on the web
+  (`MeterView.svelte`) and the iPhone (`ListenMeterView`), checked side by side. Top
+  to bottom: the clock, the dot and "sounds like a tune"; the link line; the hints
+  line; then the state, its headline centred. Figuring: the candidates, always five
+  rows tall (empty rows held, names on one line, the "may have changed" line held
+  open), so the button under them never moves as they come and go; then "Give a
+  hint". Not a tune: the countdown, the lit "This isn't a tune" and next. Sure: the
+  tune, thumbs down, thumbs up, next. Buttons are Ceol green (`--primary` /
+  `CeolTokens.primary`; filled `--primary-fill` / `primaryFill` with white text), not
+  the system blue.
 - **"Log automatically at 100%"** is off and disabled when nothing is being logged. The
   meter still goes to its "sure" state at 100% in either mode: the switch is about
   logging, not about saying so.

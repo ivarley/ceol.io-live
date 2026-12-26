@@ -12,7 +12,16 @@
 // A tune it logs by itself is provisional: logged, but no person has said it is right
 // (the row's confidence is under 100, PROVISIONAL_CONFIDENCE). Under the sure tune are
 // three taps: wrong tune, right tune (a person's check: the row is confirmed), and
-// next tune (it was right or not, but it has ended: listen afresh).
+// next tune (it was right or not, but it has ended: listen afresh). "Next tune" is
+// offered while it is still figuring out the tune too: the tune it leans to has ended.
+//
+// A person can also give a hint (HINTS), from one button while it figures: that the
+// next tune has started; that what is playing isn't a tune (a song, an air, tuning:
+// nothing is named for a minute, NOT_TUNE_FOR_MS, or until they say so again or tap
+// "Next tune"); a word or two of its name (the listener then names only tunes whose
+// name has them, nameMatches, until it is sure, the tune changes, or the set ends);
+// and its type (only tunes of that type and its like, TYPE_FAMILIES, until it is
+// changed, cleared, or the set ends). The candidates shown follow a hint at once.
 
 /** What the meter shows as 100%: sure by itself at this belief. */
 export const SURE_AT = 0.995
@@ -30,6 +39,55 @@ export const END_SET_AFTER_STEPS = 3
 /** The confidence a tune logged by the meter itself is given: under 100, which is a
  * person's word (Confirm, or the meter's "right tune"). */
 export const PROVISIONAL_CONFIDENCE = 99
+
+/** Every type thesession.org files tunes under, the commonest first: the types a
+ * person can say. */
+export const SAYABLE_TYPES = [
+  'reel', 'jig', 'hornpipe', 'polka', 'slide', 'slip jig', 'march', 'waltz',
+  'barndance', 'strathspey', 'mazurka', 'three-two',
+]
+/** A type said lets in the types like it: a reel may be played as a hornpipe or a
+ * march, a jig as a slide or a slip jig (thesession.org files hop jigs as slip jigs). */
+export const TYPE_FAMILIES = [
+  ['reel', 'hornpipe', 'march', 'barndance', 'strathspey'],
+  ['jig', 'slide', 'slip jig'],
+  ['polka'],
+  ['waltz', 'mazurka'],
+  ['three-two'],
+]
+/** The hints a person can give, in the order the hint sheet lists them. Each is a
+ * section of the sheet; one to come (common or not, the key) is another entry here,
+ * its section in HintSheet.svelte, and its tap. */
+export const HINTS = ['next', 'notTune', 'name', 'type']
+
+/** A name's words, for matching (the listener's name_words, the phone's Decider):
+ * lower case, accents and apostrophes gone ("Mason's" -> "masons"), and without
+ * "the", "a", "an". */
+export function nameWords(text) {
+  const s = String(text || '')
+    .normalize('NFKD')
+    .replace(/[^\x00-\x7f]/g, '')
+    .toLowerCase()
+    .replace(/'/g, '')
+  return s
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w && w !== 'the' && w !== 'a' && w !== 'an')
+}
+
+/** Every word given starts a word of the name ("kesh" -> "The Kesh"). */
+export function nameMatches(hintWords, name) {
+  if (!hintWords.length) return false
+  const words = nameWords(name)
+  return hintWords.every((h) => words.some((w) => w.startsWith(h)))
+}
+/** The type and its like, lower case. */
+export function typeFamily(type) {
+  const k = String(type || '').toLowerCase()
+  if (!k) return []
+  return TYPE_FAMILIES.find((f) => f.includes(k)) || [k]
+}
+/** "This isn't a tune" lasts this long, then the meter listens for a tune again. */
+export const NOT_TUNE_FOR_MS = 60 * 1000
 
 /** More sure that nothing is being played as a tune than that anything is. */
 export function notATune(s) {
@@ -70,10 +128,38 @@ export class Meter {
     this.loggedAuto = false // it logged that row by itself: provisional until a person checks
     this.approved = null // the tune a person said is right (tapped it, or "right tune")
     this.loggedAt = new Map() // tune_id -> when it was logged from here (ms)
+    this.typeSaid = null // the type a person said ('jig'), or null
+    this.nameSaid = null // a word or two of the name a person gave ('kesh'), or null
+    this.notTuneUntil = null // a person said "this isn't a tune": until when (ms), or null
+    this.outbox = [] // taps the meter makes by itself, for the page to send
   }
 
-  /** waiting | noTune | figuring | sure */
+  /** The taps the meter made by itself since last asked ("not a tune" over, a type let go). */
+  takeOutbox() {
+    const out = this.outbox
+    this.outbox = []
+    return out
+  }
+
+  /** A person said "this isn't a tune", and its minute isn't up. */
+  get notTune() {
+    return this.notTuneUntil != null
+  }
+
+  /** Whole seconds of "this isn't a tune" left. */
+  notTuneLeftS(now = Date.now()) {
+    return this.notTuneUntil == null ? 0 : Math.max(0, Math.ceil((this.notTuneUntil - now) / 1000))
+  }
+
+  /** The clock moves on: "this isn't a tune" ends when its minute is up (the tap to
+   * send goes to the outbox). */
+  tick(now = Date.now()) {
+    if (this.notTuneUntil != null && now >= this.notTuneUntil) this.outbox.push(this.sayNotTune(false, true))
+  }
+
+  /** waiting | notTune | noTune | figuring | sure */
   get showing() {
+    if (this.notTune) return 'notTune'
     if (this.confirmed != null) return 'sure'
     if (!this.state) return 'waiting'
     if (notATune(this.state)) return 'noTune'
@@ -100,6 +186,10 @@ export class Meter {
   received(s, now = Date.now()) {
     this.state = s
     this.notATuneSteps = notATune(s) ? this.notATuneSteps + 1 : 0
+    this.tick(now)
+    if (this.notTune) return null
+    // the set has ended: the hints given were for its tunes
+    if (this.notATuneSteps >= END_SET_AFTER_STEPS) this.clearHints()
     const c = this.confirmed
     if (c != null && (s.t_ms || 0) > this.confirmedAfterMs + HOLD_MS) {
       const mine = (s.top || []).find((x) => x.tune_id === c)
@@ -149,6 +239,67 @@ export class Meter {
     return !!last && last.record_type !== 'break'
   }
 
+  /** "It's called kesh": only tunes whose name has those words; empty or null, any
+   * name. Returns the tap to send. */
+  sayName(name) {
+    const text = String(name || '').trim().replace(/\s+/g, ' ')
+    this.nameSaid = nameWords(text).length ? text : null
+    return { type: 'tap', action: 'name', name: this.nameSaid }
+  }
+
+  /** Whether a person has given a type or a name. */
+  get hinted() {
+    return this.typeSaid != null || this.nameSaid != null
+  }
+
+  /** A candidate fits the hints given (the listener lets go of those that don't at
+   * the next state; the meter shows that at once). */
+  allows(c) {
+    if (this.typeSaid && !typeFamily(this.typeSaid).includes(String(c.type || '').toLowerCase())) return false
+    if (this.nameSaid && !nameMatches(nameWords(this.nameSaid), c.name)) return false
+    return true
+  }
+
+  /** Let go of a name given (it has done its work, or the tune has moved on): its
+   * tap goes to the outbox. */
+  clearName() {
+    if (this.nameSaid) this.outbox.push(this.sayName(null))
+  }
+
+  /** Let go of every hint given: their taps go to the outbox. */
+  clearHints() {
+    this.clearName()
+    if (this.typeSaid) this.outbox.push(this.sayType(null))
+  }
+
+  /** "It's a jig": only that type and its like; the same type again, or null, any type.
+   * Returns the tap to send. */
+  sayType(type) {
+    const k = type ? String(type).toLowerCase() : null
+    this.typeSaid = k && k !== this.typeSaid ? k : null
+    return { type: 'tap', action: 'type', tune_type: this.typeSaid, types: typeFamily(this.typeSaid) }
+  }
+
+  /** "This isn't a tune" (on: nothing is named for NOT_TUNE_FOR_MS), or listen for a
+   * tune again (off; `auto`: its minute was up). Returns the tap to send. A type said
+   * goes with the set this ends. */
+  sayNotTune(on, auto = false, now = Date.now()) {
+    this.notTuneUntil = on ? now + NOT_TUNE_FOR_MS : null
+    if (on) {
+      this.confirmed = null
+      this.changedFrom = null
+      this.clearHints()
+    }
+    const tap = { type: 'tap', action: 'not_tune', on: !!on }
+    if (auto) tap.auto = true
+    return tap
+  }
+
+  /** The "This isn't a tune" button: on, or off again. */
+  toggleNotTune(now = Date.now()) {
+    return this.sayNotTune(!this.notTune, false, now)
+  }
+
   sure(c) {
     this.confirmed = c.tune_id
     this.confirmedName = c.name || null
@@ -156,12 +307,15 @@ export class Meter {
     this.confirmedAfterMs = this.state ? this.state.t_ms || 0 : 0
     this.changedFrom = null
     if (this.approved !== c.tune_id) this.approved = null
+    // a name given has found its tune
+    this.clearName()
   }
 
-  /** A person taps a candidate: this is it. Returns the tap to send. */
-  tapThis(tuneId) {
+  /** A person taps a candidate, or names the tune ("I know the name": `known`, its
+   * name and type, as it may not be a candidate): this is it. Returns the tap to send. */
+  tapThis(tuneId, known = null) {
     const top = (this.state && this.state.top) || []
-    const c = top.find((x) => x.tune_id === tuneId) || { tune_id: tuneId }
+    const c = top.find((x) => x.tune_id === tuneId) || { tune_id: tuneId, name: known?.name, type: known?.type }
     this.sure(c)
     this.approved = tuneId
     return { type: 'tap', action: 'this', tune_id: tuneId, shown: top.map((x) => x.tune_id) }
@@ -179,13 +333,6 @@ export class Meter {
     return { type: 'tap', action: 'this', tune_id: c, shown: top.map((x) => x.tune_id) }
   }
 
-  /** "None of these": rule out every candidate shown. */
-  tapNone() {
-    this.confirmed = null
-    const top = (this.state && this.state.top) || []
-    return { type: 'tap', action: 'none', shown: top.map((x) => x.tune_id) }
-  }
-
   /** "Wrong tune": the sure tune isn't what is playing. Returns the tap to send. In
    * Log mode the page first takes back the row it logged (`loggedRow`), if any. */
   wrongTune() {
@@ -201,14 +348,33 @@ export class Meter {
     return { type: 'tap', action: 'none', shown: [c], why: 'wrong' }
   }
 
-  /** "Next tune": the sure tune has ended and another is playing; the listener lets go
-   * of it at once and listens afresh. It stays logged, checked or not. */
+  /** "Next tune": the tune has ended and another is playing; the listener lets go of
+   * it at once and listens afresh. The sure tune, or while figuring, the one it leans
+   * to. A sure tune stays logged, checked or not. */
   tuneChanged() {
-    const c = this.confirmed
-    if (c == null) return null
-    this.changedFrom = { tune_id: c, name: this.confirmedName }
+    // "this isn't a tune": next means listen for a tune again
+    if (this.notTune) return this.sayNotTune(false)
+    let c = this.confirmed
+    let name = this.confirmedName
+    if (c == null) {
+      const top = (this.state && this.state.top) || []
+      const lead = top.find((x) => x.tune_id === this.state.shown) || top[0]
+      if (!lead) return null
+      c = lead.tune_id
+      name = lead.name || null
+    }
+    this.changedFrom = { tune_id: c, name }
     this.confirmed = null
+    // the name given was the last tune's
+    this.clearName()
     return { type: 'tap', action: 'none', shown: [c], why: 'changed' }
+  }
+
+  /** Whether "Next tune" has a tune to let go of. */
+  get canSayNext() {
+    if (this.confirmed != null) return true
+    if (this.notTune) return true
+    return !!(this.state && (this.state.top || []).length)
   }
 }
 

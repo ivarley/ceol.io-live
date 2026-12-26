@@ -172,7 +172,7 @@ It streams through stage 2's capture and link (`frontend/src/listentest/`).
   It is sure by itself when the tune shown reaches 99.5% and the listener isn't
   watching for a change, and sure when a candidate is tapped (`tap this`). After at
   least one step it lets go when the listener shows another tune, hears no tune, may
-  have changed, or holds it under 80%. "None of these" rules out every candidate;
+  have changed, or holds it under 80%. (Since 2026-12-26 there is no "None of these"; spec 059's hint sheet replaced it.)
   "Wrong tune" rules out the sure one, which is then never sure by itself again that
   run; "Tune changed" lets go of it and says "The tune may have changed (was …)" until
   another is shown. The taps are the iPhone's messages, `why` included. "Not a tune"
@@ -186,6 +186,11 @@ It streams through stage 2's capture and link (`frontend/src/listentest/`).
   adds it. Under the sure tune are three buttons (2026-11-19, spec 059 "Three buttons
   under the sure tune"): thumbs down (wrong tune), thumbs up (right tune) and next
   (the tune has changed). The tune's name opens the tune; "Open the tune" is gone.
+  "Shown so far" is put away once it is sure (2026-12-09). While figuring: next, the
+  "Give a hint" (the tune's type) and "This isn't a tune" (spec 059, "Helping it while it figures").
+- **The start** (2026-12-09) says only "Listen on Ceol's server." above Start
+  Listening; Recent Tunes Heard shows only once something has been heard (on the
+  iPhone, its link the same).
 - **Recent Tunes Heard**, at the bottom: the last 50 tunes it was sure of, the same
   tune again within ten minutes counting once, kept in the browser (`localStorage`).
   A row opens the tune.
