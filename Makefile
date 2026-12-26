@@ -35,6 +35,7 @@ help:
 	@echo "  ios-build        Build the app for the simulator"
 	@echo "  ios-ui-test      Sign-in UI tests in the simulator, against a local server"
 	@echo "  ios-fixtures     Re-capture the API responses CeolKit's decoding tests read"
+	@echo "  ios-testflight   Bump the build number, archive, and upload to TestFlight"
 
 # Installation
 install:
@@ -148,6 +149,9 @@ ios-ui-test: ## iOS: sign-in UI tests in the simulator, against a local server (
 ios-strings: ios-build ## iOS: sync the String Catalog from a build, then apply the Irish in ios/Ceol/i18n-ga (spec 057)
 	./venv/bin/python scripts/ios_strings.py sync --derived $(IOS_DERIVED)
 	./venv/bin/python scripts/ios_strings.py apply
+
+ios-testflight: ## iOS: bump the build number, archive, and upload to TestFlight (App Store Connect API key in secrets/asc.env)
+	./scripts/ios_testflight.sh
 
 ios-fixtures: ## iOS: re-capture the real API responses CeolKit's decoding tests read (seeded local DB)
 	./venv/bin/python scripts/capture_native_fixtures.py

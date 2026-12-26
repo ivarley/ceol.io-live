@@ -184,6 +184,8 @@ ios/.derived-release/
 ios/.derived-i18n-*/
 # a debug build for a phone, installed with devicectl
 ios/.derived-device/
+# App Store Connect API key for `make ios-testflight` (never in git)
+/secrets/
 
 # Ceol Listen lab (spec 053): pulled masters, derived wavs, features, the
 # SQLite board, indexes and run output. Anchored for the same reason /data/ is.

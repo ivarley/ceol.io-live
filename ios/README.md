@@ -32,7 +32,14 @@ make ios-test       # swift test in CeolKit (Mac, no simulator), then the app's 
 make ios-ui-test    # UI tests (sign-in, browsing, Me) in the simulator, against a LOCAL server (see below)
 make ios-build      # build the app for the simulator
 make ios-fixtures   # re-capture the response fixtures from the seeded local DB
+make ios-testflight # bump the build number, archive, upload to TestFlight
 ```
+
+`make ios-testflight` (`scripts/ios_testflight.sh`) signs and uploads with an App Store
+Connect API key with the App Manager role, so no Apple ID need be signed into Xcode. Put
+`ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_PATH` (the `.p8`) in `secrets/asc.env` at the
+repo root (gitignored), or in the environment. It raises `CURRENT_PROJECT_VERSION` by one
+and leaves the bump to commit as "iOS: build N"; a failed run puts it back.
 
 Or open `Ceol/Ceol.xcodeproj` in Xcode. The first build asks you to **trust the
 OpenAPIGenerator plugin** — it is Apple's, and it is what writes the API client. (The
