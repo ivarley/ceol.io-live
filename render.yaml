@@ -135,12 +135,12 @@ services:
 
   # The listening service (spec 053; listen/README.md). Created 2026-10-01 for the
   # spike: a phone streams audio over a WebSocket, the lab's detector answers.
-  # Deploys from the native-app branch, not production, while it is a spike.
-  # LISTEN_TOKEN and the AWS keys are set in the dashboard.
+  # Deploys from production, like the app. LISTEN_TOKEN and the AWS keys are set
+  # in the dashboard.
   - type: web
     name: ceol-listen
     env: python
-    branch: 054-native-prereqs
+    branch: production
     buildCommand: "pip install -r listen/requirements.txt && pip install --no-deps basic-pitch==0.4.0"
     startCommand: "uvicorn listen.service:app --host 0.0.0.0 --port $PORT"
     plan: pro
