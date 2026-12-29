@@ -1797,7 +1797,11 @@ final class NotationScrollView: UIScrollView, UIScrollViewDelegate {
 /// The web's add pane (mytunes/AddTuneApp.svelte), as a drawer: the shared tune search
 /// (DeepSearchSheet) over the catalogue, tunes already yours dimmed; a card's preview
 /// leads to the tune's sheet, where it is added with a status; + on a card adds it at
-/// once as To Learn, as the web's + rail does.
+/// once as To Learn, as the web's + rail does. A name search Ceol has nothing for asks
+/// thesession.org by itself (its aliases match); with a match on Ceol, thesession.org
+/// is a further tap. A pasted thesession.org link opens that tune:
+/// one Ceol doesn't have yet is imported as it's added (the add op imports an unknown
+/// tune_id).
 struct AddTuneSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -1809,12 +1813,23 @@ struct AddTuneSheet: View {
     var body: some View {
         DeepSearchSheet(
             app: model, scope: .mine, initialQuery: "", preferType: nil,
-            title: tr("Add a tune"), actionLabel: tr("Add to my tunes"), allowAsIs: false, allowRemote: false,
-            closesOnPick: false, dimOnList: true, added: $added,
+            title: tr("Add a tune"), actionLabel: tr("Add to my tunes"), allowAsIs: false, allowRemote: true,
+            autoRemote: true, closesOnPick: false, dimOnList: true, added: $added,
             onQuickAdd: { await quickAdd($0) },
             onClose: { dismiss() }
         ) { payload in
             guard let id = payload["tune_id"]?.intValue else { return tr("That tune isn't in Ceol's library yet.") }
+            if payload["thesession_id"] != nil {
+                // Only thesession.org has it, and the sheet shows only tunes Ceol has: add
+                // it (the server imports it first) with the setting chosen in the preview,
+                // as To Learn, then open its sheet, where the status can change.
+                if let problem = await quickAdd(payload) { return problem }
+                added.insert(id)
+                open = TuneRef(
+                    id: id, name: payload["name"]?.stringValue ?? "", type: payload["tune_type"]?.stringValue,
+                    statusKnown: false)
+                return nil
+            }
             open = TuneRef(
                 id: id, name: payload["name"]?.stringValue ?? "", type: payload["tune_type"]?.stringValue,
                 statusKnown: false, settingID: payload["setting_id"]?.intValue,

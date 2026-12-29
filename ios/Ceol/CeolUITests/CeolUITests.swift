@@ -682,6 +682,47 @@ final class CeolUITests: XCTestCase {
         XCTAssertTrue(app.buttons["sheet.remove"].waitForNonExistence(timeout: 10))
     }
 
+    /// A tune Ceol doesn't hold: the add sheet asks thesession.org by itself (no
+    /// "Search on thesession.org" tap), and its card's preview adds it (the server
+    /// imports it) as To Learn and opens its sheet. Needs network; the import stays in
+    /// the local database, so a second run is skipped until `make seed-test-db`.
+    @MainActor
+    func testAddingATuneOnlyTheSessionHas() async throws {
+        let api = try await TestAPI.signedIn(server: server)
+        let local = try await api.get("/api/tunes/deep-search?q=gander%20in%20the%20pratie&scope=mine")
+        if let rs = local["results"] as? [[String: Any]], !rs.isEmpty {
+            throw XCTSkip("Ceol already holds the Gander In The Pratie Hole: reseed (make seed-test-db) to run this again.")
+        }
+        let app = launch()
+        signIn(app)
+        app.buttons["tab.tunes"].firstMatch.tap()
+        let plus = app.buttons["tunes.add"]
+        XCTAssertTrue(plus.waitForExistence(timeout: 10))
+        plus.tap()
+        let query = app.textFields["deep.field"]
+        XCTAssertTrue(query.waitForExistence(timeout: 10))
+        query.tap()
+        query.typeText("gander in the pratie")
+        let remote = app.buttons["deep.remote"].firstMatch
+        XCTAssertTrue(remote.waitForExistence(timeout: 20), "thesession.org's tunes come without a tap")
+        XCTAssertFalse(app.buttons["deep.thesession"].exists)
+        snapshot("add a tune from thesession.org")
+        remote.tap()
+        let preview = app.buttons["preview.action"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 20))
+        preview.tap()
+        let learn = app.buttons["sheet.status.want to learn"]
+        XCTAssertTrue(learn.waitForExistence(timeout: 20))
+        XCTAssertTrue(learn.isSelected)
+        snapshot("added from thesession.org")
+        app.swipeUp()
+        app.buttons["sheet.remove"].tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label == 'Remove' AND identifier != 'sheet.remove'")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        XCTAssertTrue(app.buttons["sheet.remove"].waitForNonExistence(timeout: 10))
+    }
+
     /// Home's Learning box opens Tunes, filtered to the tunes you're learning.
     @MainActor
     func testHomeLearningOpensTunes() throws {

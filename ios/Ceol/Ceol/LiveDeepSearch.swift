@@ -51,6 +51,10 @@ struct DeepSearchSheet: View {
     var allowAsIs = true
     /// Offer thesession.org's tunes too (picking one imports it): where the pick can import.
     var allowRemote = true
+    /// Search thesession.org by itself when Ceol has nothing for the query (your
+    /// tunebook: a tune you want to learn may not be on Ceol yet). When Ceol has a
+    /// match, thesession.org stays a further tap.
+    var autoRemote = false
     /// Close after a pick; off when the pick leads on to a next step in the same sheet.
     var closesOnPick = true
     /// Dim the tunes already on your list, and let their ＋ stand down (your tunebook).
@@ -208,13 +212,17 @@ struct DeepSearchSheet: View {
                     } else if failed {
                         Text("Couldn't search. Check your connection.").foregroundStyle(CeolTokens.textMuted)
                     } else if results.isEmpty && !loading {
-                        Text("No tunes found for “\(q)”.").foregroundStyle(CeolTokens.textMuted)
+                        if autoRemote {
+                            Text("No tunes on Ceol for “\(q)”.").foregroundStyle(CeolTokens.textMuted)
+                        } else {
+                            Text("No tunes found for “\(q)”.").foregroundStyle(CeolTokens.textMuted)
+                        }
                     }
                     ForEach(Array(results.enumerated()), id: \.offset) { i, r in
                         card(r, remote: false, index: i)
                     }
                     if !q.isEmpty && pastedID == nil {
-                        if allowRemote && remote == nil && mode != .abc {
+                        if allowRemote && remote == nil && mode != .abc && !(autoRemote && results.isEmpty) {
                             wide(tr("🔎 Search on thesession.org for “\(q)”"), color: CeolTokens.info, id: "deep.thesession") {
                                 Task { await searchTheSession(q) }
                             }
@@ -594,7 +602,11 @@ struct DeepSearchSheet: View {
             failed = false
         } catch {
             if !Task.isCancelled { failed = true }
+            return
         }
+        // Nothing on Ceol: ask thesession.org without waiting for the tap.
+        loading = false
+        if allowRemote && autoRemote && results.isEmpty && mode != .abc { await searchTheSession(q) }
     }
 
     private func searchTheSession(_ q: String) async {
@@ -604,6 +616,7 @@ struct DeepSearchSheet: View {
         if let type { items.append(.init(name: "type", value: type)) }
         do {
             let r = try await app.getJSON(Self.path("/api/tunes/thesession-search", items))
+            guard !Task.isCancelled else { return }
             // Only tunes the local list doesn't already show.
             let local = Set(results.compactMap { $0["tune_id"]?.intValue })
             var seen = Set<Int>()
@@ -613,7 +626,7 @@ struct DeepSearchSheet: View {
             }
             remoteFailed = false
         } catch {
-            remoteFailed = true
+            if !Task.isCancelled { remoteFailed = true }
         }
     }
 
