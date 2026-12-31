@@ -29,9 +29,115 @@ private final class AcceptingTransport: ClientTransport, @unchecked Sendable {
     }
 }
 
+/// A server with a cutoff (specs/current/logic/app-builds.md): app-config always
+/// answers, and says the cutoff; below it everything else is 426. At or above it,
+/// every tunebook op is taken.
+private final class CutoffTransport: ClientTransport, @unchecked Sendable {
+    private let lock = NSLock()
+    private var _min: Int
+    var min: Int {
+        get { lock.withLock { _min } }
+        set { lock.withLock { _min = newValue } }
+    }
+    let build: Int
+
+    init(min: Int, build: Int) {
+        _min = min
+        self.build = build
+    }
+
+    func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws -> (HTTPResponse, HTTPBody?) {
+        let app = #"{"latest": 9, "min": \#(min), "url": "https://example.test/update"}"#
+        var response = HTTPResponse(status: .ok)
+        response.headerFields[.contentType] = "application/json"
+        if operationID == "getAppConfig" {
+            return (response, HTTPBody(#"""
+                {"success": true, "streaming_base_url": "http://127.0.0.1:9", "web_base_url": "http://127.0.0.1:9",
+                 "min_client_version": {}, "force_upgrade": \#(build < min), "client": {"platform": "ios", "version": "1.1"},
+                 "features": {}, "app": \#(app)}
+                """#))
+        }
+        if build < min {
+            response.status = .init(code: 426)
+            return (response, HTTPBody(#"{"success": false, "error": "too old", "message": "too old", "code": "upgrade_required", "app": \#(app)}"#))
+        }
+        let sent = try await Data(collecting: body ?? HTTPBody(), upTo: 1 << 16)
+        guard let op = try? JSONDecoder().decode(TuneOp.self, from: sent) else {
+            response.status = .unauthorized
+            return (response, HTTPBody(#"{"success": false, "error": "x", "message": "x", "code": "unauthenticated"}"#))
+        }
+        return (response, HTTPBody(#"{"success": true, "op_id": "\#(op.opId)", "type": "\#(op._type.rawValue)", "tune_id": \#(op.tuneId)}"#))
+    }
+}
+
 extension OnePhoneTests {
 @MainActor
 struct OfflineTests {
+    private static func app(build: Int, server: CutoffTransport) -> AppModel {
+        AppModel(
+            server: URL(string: "http://127.0.0.1:9")!, store: MemoryTokenStore(), transport: server,
+            updates: Updates(client: ClientBuild(version: "1.1", build: build)))
+    }
+
+    @Test func aBuildBelowTheCutoffKeepsItsChangeUntilItIsLetIn() async throws {
+        let server = CutoffTransport(min: 7, build: 6)
+        let app = Self.app(build: 6, server: server)
+        app.simulatedOffline = true
+        Self.clean(app)
+        try app.auth.store.setToken("tok")
+        app.enter(try Self.user(7), next: nil)
+        app.myTunes.replace(Self.emptyTunebook())
+        try await app.applyTuneOp(.setHeard, tuneID: 42, heardCount: 3)
+        #expect(app.tuneQueue.count == 1)
+        #expect(!app.mustUpdate)
+
+        // The network is back, and the server answers 426: that is not a refusal of
+        // the change, which waits. The sign-in is kept too.
+        app.simulatedOffline = false
+        await app.tuneQueue.flush()
+        #expect(app.tuneQueue.count == 1)
+        #expect(app.tuneQueue.refused.isEmpty)
+        #expect(app.updates.state == .required(url: "https://example.test/update"))
+        #expect(app.auth.store.token() == "tok")
+        await app.checkRelease()
+        #expect(app.mustUpdate)
+
+        // The cutoff is taken back (or this is the update): the change goes.
+        server.min = 0
+        await app.checkRelease()
+        #expect(!app.mustUpdate)
+        #expect(app.update == .available(url: "https://example.test/update"))
+        await app.tuneQueue.flush()
+        #expect(app.tuneQueue.isEmpty)
+        #expect(app.tuneQueue.refused.isEmpty)
+        Self.clean(app)
+    }
+
+    @Test func aBuildBelowTheCutoffStopsAtLaunchAndCarriesOnWhenLetIn() async throws {
+        let server = CutoffTransport(min: 7, build: 6)
+        let app = Self.app(build: 6, server: server)
+        Self.clean(app)
+        await app.start()
+        #expect(app.mustUpdate)
+        #expect(app.phase == .launching)
+
+        server.min = 0
+        await app.checkRelease()
+        #expect(!app.mustUpdate)
+        #expect(app.phase == .guest)
+        Self.clean(app)
+    }
+
+    @Test func aBuildAtTheCutoffLaunchesAndHearsOfANewerOne() async throws {
+        let app = Self.app(build: 7, server: CutoffTransport(min: 7, build: 7))
+        Self.clean(app)
+        await app.start()
+        #expect(!app.mustUpdate)
+        #expect(app.phase == .guest)
+        #expect(app.update == .available(url: "https://example.test/update"))
+        Self.clean(app)
+    }
+
     private static func user(_ id: Int) throws -> User {
         try JSONDecoder().decode(User.self, from: Data("""
             {"user_id": \(id), "person_id": \(id + 100), "username": "u\(id)", "email": "u\(id)@example.com",

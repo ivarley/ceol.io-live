@@ -68,6 +68,7 @@ struct HomeView: View {
         let today = HomeRules.todaysSessions(week.map(\.night), today: todayString)
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
+                if model.showsUpdateBanner { UpdateBanner() }
                 (Text("Welcome back, ") + Text(home.viewer?.firstName ?? tr("there")).font(.ceol(size: 26, weight: .semibold)))
                     .font(.ceol(size: 26, weight: .light, relativeTo: .title))
                     .foregroundStyle(CeolTokens.textColor)
@@ -206,6 +207,44 @@ struct HomeView: View {
 
 /// Today's items: one card, or a paged strip when there are several — two sessions on
 /// one day. A festival's rooms are one item (HomeRules.nightItems), not a page each.
+/// At the top of Home, for an account and for a guest: there is a newer build
+/// (specs/current/logic/app-builds.md). Update opens the store; the ✕ puts it away until
+/// there is a newer build still. Me's "Update available" row stays.
+struct UpdateBanner: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "arrow.down.app").font(.system(size: 22)).foregroundStyle(CeolTokens.primary)
+            Text("A new version of Ceol is available.")
+                .font(.ceol(size: 15)).foregroundStyle(CeolTokens.textColor)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let link = model.updateLink {
+                Button { openURL(link) } label: {
+                    Text("Update").font(.ceol(size: 15, weight: .semibold)).foregroundStyle(CeolTokens.primary)
+                        .padding(.vertical, 8)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("home.update.open")
+            }
+            Button { withAnimation { model.dismissUpdateBanner() } } label: {
+                Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(CeolTokens.textMuted)
+                    .frame(width: 32, height: 32)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(tr("Dismiss"))
+            .accessibilityIdentifier("home.update.dismiss")
+        }
+        .padding(.leading, 14).padding(.trailing, 6).padding(.vertical, 8)
+        .background(CeolTokens.headerBg, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(CeolTokens.primary.opacity(0.6), lineWidth: 1))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.update")
+    }
+}
+
 private struct TodayStrip: View {
     let items: [HomeItem]
     let open: (HomeItem) -> Void

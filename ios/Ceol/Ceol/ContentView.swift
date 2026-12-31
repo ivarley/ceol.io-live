@@ -19,12 +19,15 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            if model.phase == .launching || !minimumSplashDone {
+            if (model.phase == .launching && !model.mustUpdate) || !minimumSplashDone {
                 SplashView().transition(.opacity)
+            } else if model.mustUpdate {
+                // The server no longer answers this build. Nothing behind this is drawn,
+                // so nothing more can be done that the server will not take.
+                UpgradeRequiredView().transition(.opacity)
             } else {
                 Group {
                     switch model.phase {
-                    case .upgradeRequired: UpgradeRequiredView().transition(.opacity)
                     case .profileSetup: ProfileSetupView().transition(.opacity)
                     case .guest, .signedIn, .launching:
                         // Signing out starts the tabs over (tabsGeneration); signing in
@@ -39,6 +42,7 @@ struct ContentView: View {
             }
         }
         .animation(.easeInOut(duration: 0.4), value: model.phase)
+        .animation(.easeInOut(duration: 0.4), value: model.mustUpdate)
         .animation(.easeInOut(duration: 0.4), value: minimumSplashDone)
         // The web is dark-only (static/css/theme.css), and the tokens are its palette.
         .preferredColorScheme(.dark)
@@ -62,8 +66,14 @@ struct ContentView: View {
     }
 }
 
-/// The server says this build is too old to talk to it (app-config force_upgrade).
+/// The server no longer answers this build (AppModel.mustUpdate). Everything on the
+/// phone is kept, what waits to be sent included, and the build that replaces this one
+/// sends it. Coming back to the app asks again (AppModel.appCameForward): after the
+/// update this screen is never seen, and a cutoff taken back lets the app in.
 struct UpgradeRequiredView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
+
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "arrow.down.app").font(.system(size: 56)).foregroundStyle(CeolTokens.primary)
@@ -71,6 +81,18 @@ struct UpgradeRequiredView: View {
             Text("This version of Ceol is too old to talk to the server. Update it from the App Store to carry on.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(CeolTokens.textMuted)
+            if let link = model.updates.url.flatMap(URL.init(string:)) {
+                Button { openURL(link) } label: {
+                    Text("Update").font(.ceol(size: 17, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 50)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(CeolTokens.primary)
+                .padding(.top, 8)
+                .accessibilityIdentifier("update.open")
+            }
+            Text(verbatim: model.updates.client.label)
+                .font(.ceol(size: 14)).foregroundStyle(CeolTokens.textMuted)
+                .accessibilityIdentifier("update.version")
         }
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -5,6 +5,7 @@
 //  Created by Ian Varley on 6/29/26.
 //
 
+import CeolAPI
 import SwiftUI
 
 @main
@@ -50,13 +51,21 @@ final class CeolAppDelegate: NSObject, UIApplicationDelegate {
 }
 
 /// X-Ceol-Client for this build: "ios/<version> (build <n>)". The server keys the
-/// Bearer-token login on the "ios/" prefix and compares the version with
-/// MIN_CLIENT_VERSION_IOS to decide force_upgrade.
+/// Bearer-token login on the "ios/" prefix and compares the build with its cutoff
+/// (specs/current/logic/app-builds.md).
 nonisolated enum ClientID {
-    static var current: String {
+    /// Which build this is. A build made on this Mac has no number ("build dev"): it is
+    /// never refused and never told to update. `-CeolAppBuild 5` gives it one, for a test.
+    static let build: ClientBuild = {
         let info = Bundle.main.infoDictionary ?? [:]
         let version = info["CFBundleShortVersionString"] as? String ?? "0.0.0"
-        let build = info["CFBundleVersion"] as? String ?? "0"
-        return "ios/\(version) (build \(build))"
-    }
+        #if DEBUG
+            let build = UserDefaults.standard.string(forKey: "CeolAppBuild").flatMap { Int($0) }
+        #else
+            let build = (info["CFBundleVersion"] as? String).flatMap { Int($0) }
+        #endif
+        return ClientBuild(platform: "ios", version: version, build: build)
+    }()
+
+    static var current: String { build.header }
 }

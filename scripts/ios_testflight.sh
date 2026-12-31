@@ -67,3 +67,6 @@ xcodebuild -exportArchive -archivePath "$OUT/Ceol.xcarchive" -exportOptionsPlist
 grep -E "Upload succeeded" "$OUT/export.log" | head -1
 echo "build $BUILD is uploaded; it shows in TestFlight once Apple has processed it."
 echo "commit the bump: git commit -m \"iOS: build $BUILD\" $PBXPROJ"
+# clients.json tells the phones which build is the newest (specs/current/logic/app-builds.md).
+# That is the App Store's build, not TestFlight's, so it is not written here.
+echo "once build $BUILD is out on the App Store: python3 clients.py ios $BUILD, then commit and push clients.json"

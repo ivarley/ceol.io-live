@@ -32,6 +32,9 @@ Real-time tracking of currently happening sessions (see also [Active Sessions Cr
 ### [Live Logging](live-logging.md)
 Real-time multi-user session logging — incremental ops, SSE down / POST up, `session_event` feed, presence/typing (Feature 024; see also the [Streaming Service](../services/README.md))
 
+### [App Builds](app-builds.md)
+Which build of the iPhone and Android apps is the newest, and the cutoff below which the server answers 426 (`clients.json`, `clients.py`)
+
 ### [Offline Support](offline.md)
 How the main app works without a connection — root service worker, the `/api/offline/bundle` local mirror, the tune-list write op-queue, the connection indicator, and background warm-up (the live logger has its own separate offline model)
 

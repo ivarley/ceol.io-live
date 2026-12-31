@@ -3,8 +3,8 @@
 // this file only adds what every request needs and the spec cannot say:
 //
 //   - X-Ceol-Client: ios/<version> (build <n>). The server keys the Bearer-vs-cookie
-//     login on it, records it on the session and in login history, and compares it
-//     with MIN_CLIENT_VERSION_IOS for /api/app-config's force_upgrade (spec 052 A1/A8).
+//     login on it, records it on the session and in login history, and compares the
+//     build with its cutoff (Updates.swift; specs/current/logic/app-builds.md).
 //   - Authorization: Bearer <token>, whenever a token is held. The token is a
 //     user_session id; the app keeps it in the Keychain.
 //   - A 401 to a request that carried the token means the server no longer knows it
@@ -38,6 +38,7 @@ extension Client {
     /// `offline()` true fails every request as if the phone had no signal (the app's
     /// debug switch), so a test of the kept copies sees what a pub with no signal shows.
     /// `unauthorized` hears of a 401 to a request that carried the token.
+    /// `updates` hears of a 426: the server no longer answers this build (Updates.swift).
     public static func ceol(
         serverURL: URL = CeolServer.production,
         clientID: String,
@@ -45,17 +46,16 @@ extension Client {
         language: @escaping @Sendable () -> String? = { nil },
         offline: @escaping @Sendable () -> Bool = { false },
         unauthorized: @escaping UnauthorizedHandler = { _ in },
+        updates: Updates? = nil,
         transport: any ClientTransport = URLSessionTransport()
     ) -> Client {
-        Client(
-            serverURL: serverURL,
-            transport: transport,
-            middlewares: [
-                OfflineMiddleware(offline: offline),
-                ClientIDMiddleware(clientID: clientID, language: language), BearerTokenMiddleware(token: token),
-                UnauthorizedMiddleware(unauthorized: unauthorized),
-            ]
-        )
+        var middlewares: [any ClientMiddleware] = [
+            OfflineMiddleware(offline: offline),
+            ClientIDMiddleware(clientID: clientID, language: language), BearerTokenMiddleware(token: token),
+            UnauthorizedMiddleware(unauthorized: unauthorized),
+        ]
+        if let updates { middlewares.append(OutdatedMiddleware(updates: updates)) }
+        return Client(serverURL: serverURL, transport: transport, middlewares: middlewares)
     }
 }
 

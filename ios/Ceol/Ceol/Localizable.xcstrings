@@ -2090,6 +2090,16 @@
         }
       }
     },
+    "A new version of Ceol is available.": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tá leagan nua de Ceol ar fáil."
+          }
+        }
+      }
+    },
     "A session admin can confirm you to show you who else plays here.": {
       "localizations": {
         "ga": {
@@ -11260,6 +11270,26 @@
         }
       }
     },
+    "Update": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nuashonraigh"
+          }
+        }
+      }
+    },
+    "Update available": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tá nuashonrú ar fáil"
+          }
+        }
+      }
+    },
     "Update emails": {
       "localizations": {
         "ga": {
@@ -11428,6 +11458,16 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Suíomh gréasáin an ionaid"
+          }
+        }
+      }
+    },
+    "Version": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Leagan"
           }
         }
       }

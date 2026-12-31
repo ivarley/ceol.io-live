@@ -3,11 +3,13 @@
 // app shows around it.
 //
 //   launching       splash, while app-config and the stored token are checked
-//   upgradeRequired the server says this build is too old (MIN_CLIENT_VERSION_IOS)
 //   guest           the tabs, signed out (spec 060): reading is open; the sign-in
 //                   sheet (`signingIn`) opens from whatever needs an account
 //   profileSetup    signed in, but name or location missing (auth.needs_profile_setup)
 //   signedIn        the four tabs
+//
+// Over any of them: `mustUpdate`, when the server no longer answers this build
+// (specs/current/logic/app-builds.md). The Update screen stands in for the whole app.
 
 import CeolAPI
 import CeolSession
@@ -20,7 +22,99 @@ import OpenAPIURLSession
 @Observable
 final class AppModel {
     enum Phase: Equatable {
-        case launching, upgradeRequired, guest, profileSetup, signedIn
+        case launching, guest, profileSetup, signedIn
+    }
+
+    // MARK: - Which build this is (specs/current/logic/app-builds.md)
+
+    /// This build, and what the server last said of builds. The API client tells it of
+    /// a 426; `checkRelease` tells it what app-config says.
+    let updates: Updates
+    /// The same, for the screens: is there a newer build, or must this one be updated.
+    private(set) var update: UpdateState
+    /// app-config said force_upgrade (the older MIN_CLIENT_VERSION rule, with no cutoff
+    /// this build is below).
+    private var forced = false
+    /// Launch stopped at the Update screen; the rest of it runs once this build is let in.
+    private var launchHeld = false
+    /// The server no longer answers this build: the Update screen, in place of the app.
+    /// Nothing is thrown away. What waits to be sent waits as it does with no connection.
+    var mustUpdate: Bool { update.isRequired || forced }
+
+    /// What the server knows of this build, as this app keeps it: beside what else the
+    /// phone keeps, so an app told to update is still told so with no connection. A
+    /// debug build keeps nothing; `-CeolAppBuild 5 -CeolAppLatest 9 -CeolAppMin 7` gives
+    /// it a build number and what the server would have said, for a test.
+    static func thisBuild() -> Updates {
+        #if DEBUG
+            let updates = Updates(client: ClientID.build)
+            updates.heard(pinnedRelease)
+            return updates
+        #else
+            let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+            return Updates(client: ClientID.build, file: base.appending(path: "release.json"))
+        #endif
+    }
+
+    #if DEBUG
+        /// What a test says the server said (-CeolAppLatest, -CeolAppMin). The real
+        /// server is then not asked.
+        static var pinnedRelease: Release? {
+            guard let latest = UserDefaults.standard.string(forKey: "CeolAppLatest").flatMap({ Int($0) }) else { return nil }
+            let min = UserDefaults.standard.string(forKey: "CeolAppMin").flatMap { Int($0) } ?? 0
+            return Release(latest: latest, min: min, url: "https://example.test/update")
+        }
+    #endif
+
+    /// Ask the server which builds there are: at launch, and whenever the app comes
+    /// forward (back from the store, or the cutoff taken back). app-config is never
+    /// refused. No answer changes nothing.
+    func checkRelease() async {
+        #if DEBUG
+            if AppModel.pinnedRelease != nil { return }
+        #endif
+        guard let config = try? await auth.appConfig() else { return }
+        updates.heard(Release(config.app))
+        update = updates.state
+        forced = config.forceUpgrade && !update.isRequired
+        if !mustUpdate, launchHeld {
+            launchHeld = false
+            await finishLaunch()
+        }
+    }
+
+    /// The newest build Home's banner was dismissed for (kept on the phone). The banner
+    /// stays away until there is a build newer than that one.
+    private var dismissedLatest = UserDefaults.standard.integer(forKey: AppModel.dismissedLatestKey)
+    private static let dismissedLatestKey = "CeolUpdateBannerDismissed"
+
+    /// Home says there is a newer build: once for each, until it is dismissed. Me's
+    /// "Update available" row stays either way.
+    var showsUpdateBanner: Bool {
+        guard case .available = update, let latest = updates.latest else { return false }
+        return latest > dismissedLatest
+    }
+
+    /// Where the banner's Update goes.
+    var updateLink: URL? {
+        if case .available(let url) = update { return url.flatMap(URL.init(string:)) }
+        return nil
+    }
+
+    func dismissUpdateBanner() {
+        setDismissedLatest(updates.latest ?? 0)
+    }
+
+    private func setDismissedLatest(_ build: Int) {
+        dismissedLatest = build
+        UserDefaults.standard.set(build, forKey: AppModel.dismissedLatestKey)
+    }
+
+    /// A raw request (getJSON, postJSON) was answered 426: the body says the cutoff.
+    func heardRefusal(_ body: Data) {
+        updates.heard(Release(refusal: body))
+        update = updates.state
     }
 
     /// Signed out, using the app as a guest (spec 060).
@@ -275,12 +369,14 @@ final class AppModel {
     private let signInWatch: SignInWatch
 
     init(server: URL = AppModel.serverURL, store: any TokenStore = KeychainTokenStore(),
-         transport: any ClientTransport = URLSessionTransport()) {
+         transport: any ClientTransport = URLSessionTransport(), updates: Updates = AppModel.thisBuild()) {
         let watch = SignInWatch()
         let flag = OfflineFlag()
         let client = Client.ceol(
-            serverURL: server, clientID: ClientID.current, token: { store.token() }, language: { AppLanguage.code },
-            offline: { flag.value }, unauthorized: { _ in watch.rejected?() }, transport: transport)
+            serverURL: server, clientID: updates.client.header, token: { store.token() }, language: { AppLanguage.code },
+            offline: { flag.value }, unauthorized: { _ in watch.rejected?() }, updates: updates, transport: transport)
+        self.updates = updates
+        update = updates.state
         auth = AuthService(client: client, store: store)
         self.server = server
         devHosts = CeolServer.production.host() == server.host() ? [] : [server.host() ?? ""]
@@ -288,6 +384,10 @@ final class AppModel {
         offlineFlag = flag
         flag.value = simulatedOffline
         watch.rejected = { [weak self] in self?.signInExpired() }
+        // A 426 to any request of the client's is heard on its own thread.
+        updates.onChange { [weak self] next in
+            Task { @MainActor in self?.update = next }
+        }
     }
 
     /// The server to talk to. Production, unless a debug build is launched with
@@ -312,6 +412,7 @@ final class AppModel {
             if UserDefaults.standard.bool(forKey: "CeolResetSession") {
                 try? auth.store.setToken(nil)
                 forgetAccountData()
+                setDismissedLatest(0)
             }
             if let s = UserDefaults.standard.string(forKey: "CeolOpenURL"), let url = URL(string: s) { pendingLink = url }
             // -CeolTab me: start on that tab (screenshots of one screen).
@@ -321,12 +422,20 @@ final class AppModel {
                 tab = start
             }
         #endif
-        // An obsolete build is told so before anything else. If the server can't be
-        // reached, launch anyway: being offline is not a reason to lock the app.
-        if let config = try? await auth.appConfig(), config.forceUpgrade {
-            phase = .upgradeRequired
+        // An obsolete build is told so before anything else, and goes no further until
+        // the server lets it in (checkRelease then finishes the launch). If the server
+        // can't be reached, launch anyway: being offline is not a reason to lock the
+        // app, unless it was already told to update.
+        await checkRelease()
+        if mustUpdate {
+            launchHeld = true
             return
         }
+        await finishLaunch()
+    }
+
+    /// The rest of the launch: who is signed in, and the link the app was opened with.
+    private func finishLaunch() async {
         do {
             if let user = try await auth.currentUser() {
                 enter(user, next: nil)
@@ -406,7 +515,9 @@ final class AppModel {
 
     /// The app came forward: fetch what changed, send what waited.
     func appCameForward() {
-        guard phase == .signedIn else { return }
+        // Is there a newer build, and is this one still let in?
+        Task { await checkRelease() }
+        guard phase == .signedIn, !mustUpdate else { return }
         prefetcher.appCameForward()
         Task { await tuneQueue.flush() }
     }

@@ -231,6 +231,7 @@ struct MeView: View {
                     .accessibilityIdentifier("me.signout")
                     .accessibilityLabel("Sign out")
                 }
+                AppVersionGroup()
                 // Last, and on its own. Not offered to system admins, whom the server
                 // refuses: removing an admin is another admin's decision.
                 if let user, let email = user.email, !user.isSystemAdmin {
@@ -370,6 +371,30 @@ extension ISO8601DateFormatter {
     }
 }
 
+/// Which build this is, and, when the server knows a newer one, the way to it
+/// (specs/current/logic/app-builds.md). On Me for an account and for a guest.
+struct AppVersionGroup: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        KitGroup {
+            KitRow(tr("Version"), value: model.updates.client.label, muted: true)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("me.version")
+            if case .available(let url) = model.update, let link = url.flatMap(URL.init(string:)) {
+                Button { openURL(link) } label: {
+                    KitRow(label: tr("Update available"), labelColor: CeolTokens.primary) {
+                        Image(systemName: "arrow.up.forward.app").foregroundStyle(CeolTokens.primary)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("me.update")
+            }
+        }
+    }
+}
+
 /// Me for a guest (spec 060): sign in, and the parts of Me that aren't about an account.
 /// The web pages open plainly, with no sign-in to hand over; the language is kept on
 /// the phone until you sign in, when your profile's takes over.
@@ -408,6 +433,7 @@ struct GuestMeView: View {
                         webRow(tr("Contact & Support"), "/support", id: "me.support")
                         webRow(tr("Privacy Policy"), "/privacy", id: "me.privacy")
                     }
+                    AppVersionGroup()
                 }
                 .padding(20)
             }

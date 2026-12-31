@@ -62,12 +62,13 @@ A client announces itself with **`X-Ceol-Client: <platform>/<version>`**
 (`ios/1.2.0 (build 57)`; absent or `web/…` = the browser). `api_auth.current_client()`
 parses it; `is_native_client()` is the one switch the login paths branch on. The
 string is stored on the `user_session` row (prefixed onto `user_agent`) so a token
-traces to an install, and `/api/app-config` compares the version to
-`MIN_CLIENT_VERSION_<PLATFORM>` to set `force_upgrade`.
+traces to an install. The build number in it is held against `clients.json`: an app
+build below its platform's cutoff gets `force_upgrade` from `/api/app-config` and 426
+(`upgrade_required`) from every other `/api/` endpoint ([App Builds](../logic/app-builds.md)).
 
 | Endpoint | Auth | What |
 |---|---|---|
-| `GET /api/app-config` | public | `streaming_base_url`, `min_client_version`, `force_upgrade` (for THIS caller), feature flags |
+| `GET /api/app-config` | public, never refused | `streaming_base_url`, `force_upgrade` (for THIS caller), `app` (`{latest, min, url}` for the caller's platform), feature flags |
 | `POST /api/auth/check-email` | public | spec 013 step 1: `password_login` / `magic_link_sent` / `registration_started` |
 | `POST /api/auth/login-password` | public | web caller: cookie + `redirect`; **native caller: `token` + `token_type: Bearer`, no cookie**. Both: `user`, `next` (`set_password` / `setup_profile` / null), `method` |
 | `POST /api/auth/exchange {token}` | public | consumes a magic-link login token **or** an email-verification token (both emailed links are Universal Links for the app) → same body as login |

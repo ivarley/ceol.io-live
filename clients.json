@@ -1,0 +1,12 @@
+{
+  "ios": {
+    "latest": 52,
+    "min": 0,
+    "url": "https://apps.apple.com/app/id6817016920"
+  },
+  "android": {
+    "latest": 0,
+    "min": 0,
+    "url": "https://play.google.com/store/apps/details?id=app.ceol"
+  }
+}

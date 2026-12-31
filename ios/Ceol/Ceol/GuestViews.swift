@@ -16,6 +16,7 @@ struct GuestHomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
+                    if model.showsUpdateBanner { UpdateBanner().padding(.bottom, 10) }
                     Text("Welcome to Ceol, an app\nfor traditional Irish music.")
                         .font(.ceol(size: 24, relativeTo: .title3))
                         .lineSpacing(6)

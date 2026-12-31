@@ -336,6 +336,24 @@ def inject_canonical_instruments():
     return {"canonical_instruments": CANONICAL_INSTRUMENTS}
 
 
+# A build of an app below its cutoff (clients.json, specs/current/logic/app-builds.md)
+# gets no further than this: not the database, not a handler. Registered first, so
+# nothing an old build sends is done.
+@app.before_request
+def refuse_old_apps():
+    import clients
+    from api_auth import CLIENT_HEADER, api_error
+
+    told = clients.refused(request.path, request.headers.get(CLIENT_HEADER))
+    if told:
+        return api_error(
+            _("This version of Ceol is too old. Update it to carry on."),
+            clients.STATUS,
+            clients.CODE,
+            app=told,
+        )
+
+
 # Before request handler to capture referrer parameter
 @app.before_request
 def capture_referrer():

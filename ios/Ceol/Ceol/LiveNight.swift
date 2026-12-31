@@ -1138,6 +1138,7 @@ extension AppModel {
         request.timeoutInterval = 10
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, response) = try await URLSession.shared.data(for: request)
+        if (response as? HTTPURLResponse)?.statusCode == 426 { heardRefusal(data) }
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
             // A guest sends no token, so a 401 is only "this needs an account" (spec 060).
             if (response as? HTTPURLResponse)?.statusCode == 401, request.value(forHTTPHeaderField: "Authorization") != nil {
@@ -1159,6 +1160,12 @@ extension AppModel {
         request.httpBody = try JSONEncoder().encode(body)
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        // The server no longer answers this build (AppModel.mustUpdate). That is not a
+        // refusal of what was sent: it fails as no connection does, so the op waits.
+        if http.statusCode == 426 {
+            heardRefusal(data)
+            throw URLError(.badServerResponse)
+        }
         // A request that carried the token: a 401 means it is dead. A guest's carries none.
         if http.statusCode == 401, request.value(forHTTPHeaderField: "Authorization") != nil { signInExpired() }
         let json = (try? JSONDecoder().decode(JSONValue.self, from: data)) ?? .null

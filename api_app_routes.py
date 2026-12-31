@@ -22,6 +22,7 @@ same user_session row a cookie session records — and never a Set-Cookie.
 
 # i18n-converted
 import os
+import clients
 import domains
 import re
 from datetime import timedelta
@@ -891,10 +892,16 @@ def _version_tuple(v):
 def app_config():
     """Server-steered client configuration (spec 052 A1.6 / A8).
 
-    `min_client_version` is per platform from MIN_CLIENT_VERSION_<PLATFORM> env vars
-    (e.g. MIN_CLIENT_VERSION_IOS=1.2.0). `force_upgrade` is that rule applied to the
-    caller's X-Ceol-Client, so the app has a single boolean to act on. The streaming
-    base URL used to reach clients only via the Jinja live-logger shell.
+    `app` is what the server knows of the caller's platform's builds, from
+    clients.json: `{latest, min, url}` (specs/current/logic/app-builds.md); null for a
+    caller that is not an app. `force_upgrade` is true for a build below `min`, which
+    is the one thing the builds from before `app` act on. This endpoint is never
+    refused, so an app that was told to update hears here that it no longer has to.
+
+    `min_client_version` (MIN_CLIENT_VERSION_<PLATFORM> env vars, compared with the
+    version name) is the older way to the same `force_upgrade`; a cutoff is now set in
+    clients.json. The streaming base URL used to reach clients only via the Jinja
+    live-logger shell.
     """
     client = current_client()
     min_versions = {}
@@ -902,10 +909,12 @@ def app_config():
         v = os.environ.get(f"MIN_CLIENT_VERSION_{platform.upper()}")
         if v:
             min_versions[platform] = v
-    force_upgrade = False
+    force_upgrade = clients.below_cutoff(client["raw"]) is not None
     floor = min_versions.get(client["platform"])
     if floor and client["version"]:
-        force_upgrade = _version_tuple(client["version"]) < _version_tuple(floor)
+        force_upgrade = force_upgrade or _version_tuple(
+            client["version"]
+        ) < _version_tuple(floor)
 
     return jsonify(
         {
@@ -914,6 +923,7 @@ def app_config():
             "web_base_url": request.url_root.rstrip("/"),
             "min_client_version": min_versions,
             "force_upgrade": force_upgrade,
+            "app": clients.release(client["platform"]),
             "client": {"platform": client["platform"], "version": client["version"]},
             "server_version": os.environ.get("RENDER_GIT_COMMIT", "")[:8] or None,
             "features": {

@@ -154,7 +154,19 @@ components:
         streaming_base_url: { type: string }
         web_base_url: { type: string }
         min_client_version: { type: object, additionalProperties: { type: string } }
+        # True for a build below `app.min` (or the older MIN_CLIENT_VERSION_* rule).
         force_upgrade: { type: boolean }
+        # What the server knows of the caller's platform's builds (clients.json,
+        # specs/current/logic/app-builds.md); null for a caller that is not an app.
+        # A build below `min` is answered 426 on every other /api/ request, with this
+        # same object as `app` in the error envelope (code `upgrade_required`).
+        app:
+          type: [object, "null"]
+          required: [latest, min]
+          properties:
+            latest: { type: integer }
+            min: { type: integer }
+            url: { type: [string, "null"] }
         client:
           type: object
           required: [platform, version]

@@ -47,13 +47,14 @@ OpenAPIGenerator plugin** — it is Apple's, and it is what writes the API clien
 
 ## Running against a local server
 
-Debug builds read three launch arguments (Xcode: Scheme > Run > Arguments):
+Debug builds read these launch arguments (Xcode: Scheme > Run > Arguments):
 
 | Argument | Does |
 |---|---|
 | `-CeolServerURL http://127.0.0.1:5031` | Talk to a development server instead of https://ceol.app (plain HTTP to 127.0.0.1 needs no ATS exception). Sign-in links on that host are accepted too. |
 | `-CeolResetSession YES` | Start signed out. Keychain items survive a reinstall on the simulator. |
 | `-CeolOpenURL <url>` | Open a URL at launch, as if a link were tapped: how the UI tests open an emailed link. |
+| `-CeolAppBuild 5 -CeolAppLatest 9 -CeolAppMin 7` | A build number for this debug build (it has none: `build dev`, never refused, never told to update), and what the server would have said of builds, in place of asking it (`specs/current/logic/app-builds.md`). |
 
 `make ios-ui-test` expects the app on `IOS_TEST_SERVER` (default `http://127.0.0.1:5031`)
 and refuses anything but a local address. It signs in with the seeded password account,
