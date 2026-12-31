@@ -37,6 +37,7 @@ struct SessionDestinations: ViewModifier {
                 case .session(let path, let name): SessionDetailView(path: path, name: name)
                 case .night(let id, let title, let highlight): NightView(sessionInstanceID: id, title: title, highlight: highlight)
                 case .festival(let slug, let name): FestivalView(slug: slug, name: name)
+                case .place(let slug, let name): PlaceView(slug: slug, name: name)
                 }
             }
             .id(route)
@@ -124,45 +125,7 @@ struct SessionsView: View {
             .listRowBackground(CeolTokens.bgColor)
             .listRowSeparator(.hidden)
             ForEach(shown, id: \.sessionId) { s in
-                ZStack {
-                    // A festival's row is the festival, not a session (spec 056).
-                    NavigationLink(value: s.kind == .festival
-                        ? Route.festival(slug: s.path, name: s.name)
-                        : Route.session(path: s.path, name: s.name)) { EmptyView() }.opacity(0)
-                    HStack(spacing: 10) {
-                        Text(s.name).font(.ceol(size: 19, weight: .medium)).foregroundStyle(CeolTokens.textColor).lineLimit(1)
-                        Spacer(minLength: 6)
-                        if s.activeInstances.count > 1, let night = s.activeInstances.first {
-                            // Several rooms at once (a festival): the session's screen lists
-                            // them by room; picking the first here sent everyone to one room.
-                            Button {
-                                model.sessionsPath.append(.session(path: night.path ?? s.path, name: s.name))
-                            } label: {
-                                Pill(text: tr("\(s.activeInstances.count) on now"), style: .filled, color: CeolTokens.primaryFill)
-                            }
-                            .buttonStyle(.borderless)
-                            .accessibilityLabel("\(s.name) has \(s.activeInstances.count) sessions on now: open the list")
-                        } else if let night = s.activeInstances.first {
-                            // As on the web: straight into tonight's log.
-                            Button {
-                                // A festival row gathers its years' nights: each says whose it is.
-                                model.sessionsPath.append(.session(path: night.path ?? s.path, name: s.name))
-                                model.sessionsPath.append(.night(id: night.sessionInstanceId, title: tr("\(s.name) · Tonight")))
-                            } label: {
-                                Pill(text: tr("On Now"), style: .filled, color: CeolTokens.primaryFill)
-                            }
-                            .buttonStyle(.borderless)
-                            .accessibilityLabel("\(s.name) is on now: open tonight's log")
-                        }
-                        Text(SessionsL10n.location(SessionsRules.locationLabel(
-                            city: s.place?.name, state: s.place?.area, country: s.place?.country,
-                            viewerCountry: payload.viewerCountry)))
-                            .font(.ceol(size: 15)).foregroundStyle(CeolTokens.textMuted).lineLimit(1)
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isButton)
-                .ceolRow()
+                SessionListRow(session: s, viewerCountry: payload.viewerCountry)
             }
             VStack(spacing: 4) {
                 if shown.isEmpty { Text("No sessions found.").foregroundStyle(CeolTokens.textMuted) }
@@ -184,6 +147,90 @@ struct SessionsView: View {
         }
         .ceolPlainList()
         .refreshable { await load() }
+    }
+}
+
+/// A session's row in a list of sessions: the directory's, and a place's page. Its
+/// name, "On Now" when a night is on, and where it is. A long press offers the town's
+/// page (spec 055), except on that place's own page (`scope`).
+struct SessionListRow: View {
+    @Environment(AppModel.self) private var model
+    let session: SessionsPayload.SessionsPayloadPayload
+    let viewerCountry: String?
+    /// The slug of the place whose page this row is on, if any.
+    var scope: String? = nil
+
+    var body: some View {
+        let s = session
+        ZStack {
+            // A festival's row is the festival, not a session (spec 056).
+            NavigationLink(value: s.kind == .festival
+                ? Route.festival(slug: s.path, name: s.name)
+                : Route.session(path: s.path, name: s.name)) { EmptyView() }.opacity(0)
+            HStack(spacing: 10) {
+                Text(s.name).font(.ceol(size: 19, weight: .medium)).foregroundStyle(CeolTokens.textColor).lineLimit(1)
+                Spacer(minLength: 6)
+                if s.activeInstances.count > 1, let night = s.activeInstances.first {
+                    // Several rooms at once (a festival): the session's screen lists
+                    // them by room; picking the first here sent everyone to one room.
+                    Button {
+                        model.sessionsPath.append(.session(path: night.path ?? s.path, name: s.name))
+                    } label: {
+                        Pill(text: tr("\(s.activeInstances.count) on now"), style: .filled, color: CeolTokens.primaryFill)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("\(s.name) has \(s.activeInstances.count) sessions on now: open the list")
+                } else if let night = s.activeInstances.first {
+                    // As on the web: straight into tonight's log.
+                    Button {
+                        // A festival row gathers its years' nights: each says whose it is.
+                        model.sessionsPath.append(.session(path: night.path ?? s.path, name: s.name))
+                        model.sessionsPath.append(.night(id: night.sessionInstanceId, title: tr("\(s.name) · Tonight")))
+                    } label: {
+                        Pill(text: tr("On Now"), style: .filled, color: CeolTokens.primaryFill)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("\(s.name) is on now: open tonight's log")
+                }
+                // On a place's page the place is already said: only the town, and only
+                // when it is another one (a region's page).
+                let location = Text(scope == nil
+                    ? SessionsL10n.location(SessionsRules.locationLabel(
+                        city: s.place?.name, state: s.place?.area, country: s.place?.country,
+                        viewerCountry: viewerCountry))
+                    : (s.place?.slug == scope ? "" : s.place?.name ?? ""))
+                    .font(.ceol(size: 15)).foregroundStyle(CeolTokens.textMuted).lineLimit(1)
+                location
+            }
+        }
+        // The town's page (spec 055/062) from a long press, not a tap on the town: a
+        // tap target inside the row took taps meant for the session (the town's text
+        // can reach the middle of the row).
+        .contextMenu {
+            if let place = linkedPlace {
+                Button {
+                    model.sessionsPath.append(.place(slug: place.slug, name: place.name))
+                } label: {
+                    Label(tr("Sessions and tunes: \(place.name)"), systemImage: "mappin.and.ellipse")
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityActions {
+            if let place = linkedPlace {
+                Button(tr("Sessions and tunes: \(place.name)")) {
+                    model.sessionsPath.append(.place(slug: place.slug, name: place.name))
+                }
+            }
+        }
+        .ceolRow()
+    }
+
+    /// The row's town, when it has a page to open that isn't the one the row is on.
+    private var linkedPlace: Components.Schemas.Place? {
+        guard let place = session.place, place.kind == .place, place.slug != scope else { return nil }
+        return place
     }
 }
 
@@ -504,6 +551,38 @@ struct SessionDetailView: View {
         await people.refresh()
     }
 
+    /// A festival year's other years (spec 056), as the web's year select beside the
+    /// name: the year you are on, and a menu of them all, newest first. A year picked
+    /// takes this screen's place, so Back still leaves the festival.
+    private func yearSwitcher(_ f: Components.Schemas.FestivalBlock) -> some View {
+        let current = f.years.first { $0.path == path }
+        return Menu {
+            ForEach(f.years.reversed(), id: \.sessionId) { y in
+                Button {
+                    guard y.path != path, let i = model.sessionsPath.lastIndex(of: .session(path: path, name: name)) else { return }
+                    model.sessionsPath[i] = .session(path: y.path, name: y.name ?? "\(f.place.name) \(y.year)")
+                } label: {
+                    if y.path == path { Label(String(y.year), systemImage: "checkmark") } else { Text(String(y.year)) }
+                }
+                .accessibilityIdentifier("session.year.\(y.year)")
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text(current.map { String($0.year) } ?? tr("Year"))
+                    .font(.ceol(size: 15, weight: .medium))
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .semibold))
+            }
+            .foregroundStyle(CeolTokens.textColor)
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .overlay(Capsule().strokeBorder(Color(red: 0.204, green: 0.208, blue: 0.239), lineWidth: 1))
+            .contentShape(Capsule())
+        }
+        .accessibilityIdentifier("session.year")
+        .accessibilityLabel(tr("\(f.place.name): year"))
+        .accessibilityValue(current.map { String($0.year) } ?? "")
+        .padding(.horizontal, 20)
+    }
+
     @ViewBuilder private func content(_ d: SessionDetailPayload) -> some View {
         // A festival leads with its schedule, called "Sessions" (spec 004, as the web does).
         let festival = d.session.sessionType == "festival"
@@ -534,6 +613,7 @@ struct SessionDetailView: View {
                 .accessibilityValue(infoOpen ? "details shown" : "details hidden")
                 .accessibilityHint("Shows the session's details")
                 .padding(.horizontal, 20)
+                if let f = d.festival, f.years.count >= 2 { yearSwitcher(f) }
                 if exporting {
                     ExportBanner(
                         label: tr("Exporting \(d.session.name)"),
@@ -690,6 +770,15 @@ struct SessionDetailView: View {
                     }
                 }
                 .font(.ceol(size: 16))
+            }
+            // The town's page: its other sessions, and what they play (spec 055/062).
+            if let town = s.place, town.kind == .place {
+                Button(tr("Sessions and tunes: \(town.name)")) {
+                    model.sessionsPath.append(.place(slug: town.slug, name: town.name))
+                }
+                .buttonStyle(.plain)
+                .font(.ceol(size: 16)).foregroundStyle(CeolTokens.primary)
+                .accessibilityIdentifier("session.place")
             }
             if let schedule = s.recurrenceReadable, !schedule.isEmpty {
                 labelled(tr("Schedule:"), schedule)

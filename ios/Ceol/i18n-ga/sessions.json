@@ -380,5 +380,26 @@
   "thesession.org session link or id": "Nasc nó aitheantas seisiúin thesession.org",
   "✓ This session has been fully logged": "✓ Logáladh an seisiún seo go hiomlán",
   "＋ Add This Tune": "＋ Cuir an fonn seo leis",
-  "%@ has %lld sessions on now: open the list": "Tá %lld seisiún ar siúl anois ag %@: oscail an liosta"
+  "%@ has %lld sessions on now: open the list": "Tá %lld seisiún ar siúl anois ag %@: oscail an liosta",
+  "Year": "Bliain",
+  "%@: year": "%@: bliain",
+  "at 1 session": "ag 1 seisiún",
+  "at %lld sessions": {
+    "one": "ag %lld seisiún",
+    "two": "ag %lld sheisiún",
+    "few": "ag %lld sheisiún",
+    "many": "ag %lld seisiún",
+    "other": "ag %lld seisiún"
+  },
+  "on %lld%% of nights": "ar %lld%% de na hoícheanta",
+  "No logged nights here yet.": "Níl oíche ar bith logáilte anseo fós.",
+  "Ordered by how often each tune is played at the sessions here with at least %lld logged nights, each session counting the same.": "In ord a mhinicí a sheinntear gach fonn ag na seisiúin anseo a bhfuil %lld oíche logáilte ar a laghad acu, agus gach seisiún ar comhchéim.",
+  "Hide inactive sessions": "Folaigh seisiúin neamhghníomhacha",
+  "Show inactive sessions too": "Taispeáin seisiúin neamhghníomhacha freisin",
+  "in": "cuid de",
+  "Includes": "Áirítear",
+  "Search tunes": "Cuardaigh foinn",
+  "open": "oscailte",
+  "closed": "dúnta",
+  "Sessions and tunes: %@": "Seisiúin agus foinn: %@"
 }

@@ -543,6 +543,16 @@
         }
       }
     },
+    "%@: year": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@: bliain"
+          }
+        }
+      }
+    },
     "%@’s": {
       "localizations": {
         "ga": {
@@ -1847,6 +1857,7 @@
         }
       }
     },
+    ",": {},
     ", ": {},
     "1 change waiting to be sent": {
       "localizations": {
@@ -5080,6 +5091,16 @@
         }
       }
     },
+    "Hide inactive sessions": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Folaigh seisiúin neamhghníomhacha"
+          }
+        }
+      }
+    },
     "Hide the meter": {
       "extractionState": "stale",
       "localizations": {
@@ -5280,6 +5301,16 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Neamhghníomhach"
+          }
+        }
+      }
+    },
+    "Includes": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Áirítear"
           }
         }
       }
@@ -6702,6 +6733,16 @@
         }
       }
     },
+    "No logged nights here yet.": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Níl oíche ar bith logáilte anseo fós."
+          }
+        }
+      }
+    },
     "No logged nights.": {
       "localizations": {
         "ga": {
@@ -7777,12 +7818,33 @@
         }
       }
     },
+    "Opens the sessions and tunes of %@": {
+      "extractionState": "stale",
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Osclaíonn sé seisiúin agus foinn %@"
+          }
+        }
+      }
+    },
     "Options": {
       "localizations": {
         "ga": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Roghanna"
+          }
+        }
+      }
+    },
+    "Ordered by how often each tune is played at the sessions here with at least %lld logged nights, each session counting the same.": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In ord a mhinicí a sheinntear gach fonn ag na seisiúin anseo a bhfuil %lld oíche logáilte ar a laghad acu, agus gach seisiún ar comhchéim."
           }
         }
       }
@@ -9075,6 +9137,16 @@
         }
       }
     },
+    "Search tunes": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cuardaigh foinn"
+          }
+        }
+      }
+    },
     "Search tunes…": {
       "localizations": {
         "ga": {
@@ -9305,6 +9377,16 @@
         }
       }
     },
+    "Sessions and tunes: %@": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seisiúin agus foinn: %@"
+          }
+        }
+      }
+    },
     "Sessions come from thesession.org. Search for yours, or paste its link.": {
       "localizations": {
         "ga": {
@@ -9529,6 +9611,16 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Taispeáin na rialuithe"
+          }
+        }
+      }
+    },
+    "Show inactive sessions too": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Taispeáin seisiúin neamhghníomhacha freisin"
           }
         }
       }
@@ -11801,6 +11893,16 @@
         }
       }
     },
+    "Year": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bliain"
+          }
+        }
+      }
+    },
     "Yes": {
       "extractionState": "stale",
       "localizations": {
@@ -12223,12 +12325,72 @@
         }
       }
     },
+    "at %lld sessions": {
+      "localizations": {
+        "ga": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "ag %lld sheisiún"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "ag %lld seisiún"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "ag %lld seisiún"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "ag %lld seisiún"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "ag %lld sheisiún"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "at 1 session": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ag 1 seisiún"
+          }
+        }
+      }
+    },
     "away: %@": {
       "localizations": {
         "ga": {
           "stringUnit": {
             "state": "needs_review",
             "value": "as láthair: %@"
+          }
+        }
+      }
+    },
+    "closed": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "dúnta"
           }
         }
       }
@@ -12296,6 +12458,16 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "á iompórtáil ó thesession.org"
+          }
+        }
+      }
+    },
+    "in": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "cuid de"
           }
         }
       }
@@ -12498,6 +12670,26 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "as líne"
+          }
+        }
+      }
+    },
+    "on %lld%% of nights": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ar %lld%% de na hoícheanta"
+          }
+        }
+      }
+    },
+    "open": {
+      "localizations": {
+        "ga": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "oscailte"
           }
         }
       }

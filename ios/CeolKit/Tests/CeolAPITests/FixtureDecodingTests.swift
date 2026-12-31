@@ -40,6 +40,7 @@ private let decoders: [String: @Sendable (String) throws -> Void] = [
     "MyTunes": { _ = try decode(Components.Schemas.MyTunes.self, $0) },
     "NextInstanceSuggestion": { _ = try decode(Components.Schemas.NextInstanceSuggestion.self, $0) },
     "OfflineBundle": { _ = try decode(Components.Schemas.OfflineBundle.self, $0) },
+    "PlaceTunes": { _ = try decode(Components.Schemas.PlaceTunes.self, $0) },
     "Profile": { _ = try decode(Components.Schemas.Profile.self, $0) },
     "Recordings": { _ = try decode(Components.Schemas.Recordings.self, $0) },
     "Resolve": { _ = try decode(Components.Schemas.Resolve.self, $0) },

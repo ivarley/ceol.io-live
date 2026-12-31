@@ -242,6 +242,12 @@ final class AppModel {
         tab = .sessions
     }
 
+    /// A town, metro or region (spec 055/062), in the Sessions tab.
+    func openPlace(slug: String, name: String) {
+        sessionsPath = [.place(slug: slug, name: name)]
+        tab = .sessions
+    }
+
     /// Your tunes, filtered to one status.
     func openTunes(status: MyTunesRules.Status?) {
         tunesStatus = status
@@ -462,10 +468,12 @@ final class AppModel {
                     guard let s = r.session else { return }
                     openSession(path: s.path, name: s.name)
                 case .place:
-                    // A festival has a screen (its years); a town's page is the web's,
-                    // so its link lands on the Sessions tab.
+                    // A festival has a screen (its years); a town, metro or region
+                    // has its page (its sessions and their tunes).
                     if let p = r.place, p.kind == .festival {
                         openFestival(slug: p.slug, name: p.name)
+                    } else if let p = r.place {
+                        openPlace(slug: p.slug, name: p.name)
                     } else {
                         sessionsPath = []
                         tab = .sessions

@@ -88,6 +88,11 @@ On a festival year's page, public and admin (`frontend/src/sessionpage/`,
 
 Both pages get `festival: { place, years }` in their payload (below) to render this.
 
+The iOS app (2026-12-29): a festival year's screen shows the year as a menu under the
+name (`yearSwitcher` in `ios/Ceol/Ceol/SessionsViews.swift`), from the same `festival`
+block, when there are two or more years. A year picked takes the screen's place in the
+stack. Before this the app opened the near year and gave no way to another.
+
 ## Spawning a year: "Copy to a new year"
 
 ### Entry points

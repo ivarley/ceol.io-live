@@ -454,6 +454,83 @@ components:
           properties:
             slug: { type: string }
             name: { type: string }
+    PlaceHeading:
+      description: >-
+        A place as its own page shows it (spec 055/062): the Place fields, and
+        `children`, the towns and metros directly under it (each a place page too).
+      type: object
+      required: [slug, name, kind, area, country, parent, children]
+      properties:
+        place_id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        kind: { type: string, enum: [place, festival, region] }
+        area: { type: [string, "null"] }
+        country: { type: [string, "null"] }
+        parent:
+          type: [object, "null"]
+          required: [slug, name]
+          properties:
+            slug: { type: string }
+            name: { type: string }
+        children:
+          type: array
+          items:
+            type: object
+            required: [slug, name]
+            properties:
+              slug: { type: string }
+              name: { type: string }
+              kind: { type: string }
+    PlaceTunes:
+      description: >-
+        What the sessions in a place play, best first (spec 062; the open read API's
+        GET /api/places/{slug}/tunes, specs/api/open-data.yaml, which describes the
+        score). `sessions` are the sessions counted; a tune's `by_session` (with
+        `?detail=sessions`) says which of them play it and on what share of their
+        logged nights.
+      type: object
+      required: [success, place, min_logged_nights, total_tunes, sessions, tunes]
+      properties:
+        success: { type: boolean, const: true }
+        place: { $ref: "#/components/schemas/PlaceHeading" }
+        # A session with fewer logged nights counts in `sessions`, not in the order.
+        min_logged_nights: { type: integer }
+        total_tunes: { type: integer }
+        sessions:
+          type: array
+          items:
+            type: object
+            required: [path, name, town, kind, logged_nights, scored]
+            properties:
+              path: { type: string }
+              name: { type: string }
+              town: { type: string }
+              kind: { type: string, enum: [session, festival] }
+              logged_nights: { type: integer }
+              scored: { type: boolean }
+        tunes:
+          type: array
+          items:
+            type: object
+            required: [tune_id, name, type, score, sessions, nights, plays]
+            properties:
+              tune_id: { type: integer }
+              name: { type: string }
+              type: { type: [string, "null"] }
+              score: { type: number }
+              sessions: { type: integer }
+              nights: { type: integer }
+              plays: { type: integer }
+              by_session:
+                type: array
+                items:
+                  type: object
+                  required: [path, nights, share]
+                  properties:
+                    path: { type: string }
+                    nights: { type: integer }
+                    share: { type: number }
     FestivalYear:
       description: One year of a festival (spec 056) — a session at {festival-slug}/{yyyy}.
       type: object
@@ -483,6 +560,8 @@ components:
         today: { $ref: "#/components/schemas/Date" }
         # The viewer's country, for dropping it from each row's location ("Austin, TX").
         viewer_country: { type: [string, "null"] }
+        # Only with ?place=: the place the list is scoped to, with the places under it.
+        place: { $ref: "#/components/schemas/PlaceHeading" }
         sessions:
           type: array
           items:
@@ -1941,7 +2020,26 @@ paths:
     get:
       operationId: listSessions
       summary: The sessions directory
+      description: >-
+        With `?place=<slug>` (a town, metro or region), only the sessions there and in
+        the places under it, and `place` names it: what a place page lists (spec 055/062).
+      parameters: [{ name: place, in: query, required: false, schema: { type: string } }]
       responses: { "200": { description: ok, content: { application/json: { schema: { $ref: "#/components/schemas/SessionsDirectory" } } } } }
+  /api/places/{slug}/tunes:
+    get:
+      operationId: getPlaceTunes
+      summary: What a place and everything under it plays, best first (spec 062)
+      description: >-
+        Public, and part of the open read API (specs/api/open-data.yaml), which also
+        serves it as CSV. A festival's slug is 404.
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: type, in: query, required: false, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 1000, default: 200 } }
+        - { name: detail, in: query, required: false, schema: { type: string, enum: [sessions] } }
+      responses:
+        "200": { description: ok, content: { application/json: { schema: { $ref: "#/components/schemas/PlaceTunes" } } } }
+        default: { $ref: "#/components/responses/Error" }
   /api/sessions/{session_path}/detail:
     get:
       operationId: getSessionDetail

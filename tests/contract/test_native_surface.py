@@ -59,6 +59,7 @@ CHECKED_GETS = [
     ("/api/tunes/{tune_id}/played-with", "/api/tunes/27/played-with"),
     ("/api/tunes/{tune_id}/preview", "/api/tunes/1/preview"),
     ("/api/sessions/with-today-status", "/api/sessions/with-today-status"),
+    ("/api/places/{slug}/tunes", "/api/places/austin/tunes?detail=sessions"),
     ("/api/sessions/{session_path}/detail", "/api/sessions/austin/mueller/detail"),
     ("/api/sessions/{session_path}/logs", "/api/sessions/austin/mueller/logs"),
     ("/api/sessions/{session_path}/people", "/api/sessions/austin/mueller/people"),
@@ -278,6 +279,8 @@ VARIANT_GETS = [
     ("/api/sessions/{session_path}/detail", "/api/sessions/hill-country-fest/2026/detail"),
     ("/api/sessions/{session_path}/logs", "/api/sessions/hill-country-fest/2026/logs"),
     ("/api/sessions/with-today-status", "/api/sessions/with-today-status?place=austin"),
+    ("/api/sessions/with-today-status", "/api/sessions/with-today-status?place=texas"),
+    ("/api/places/{slug}/tunes", "/api/places/texas/tunes?detail=sessions&type=reels"),
 ]
 
 

@@ -20,6 +20,8 @@ enum Route: Hashable {
     case night(id: Int, title: String, highlight: RecordID? = nil)
     /// A festival as a whole (spec 056): its slug is not a session path.
     case festival(slug: String, name: String)
+    /// A town, metro or region (spec 055/062): its sessions, and the tunes they play.
+    case place(slug: String, name: String)
 }
 
 extension HomePayload.UpcomingSessionsPayloadPayload {

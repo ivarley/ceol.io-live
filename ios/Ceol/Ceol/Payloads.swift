@@ -37,6 +37,20 @@ extension AppModel {
         resource("sessions") { [auth] in try await auth.client.listSessions().ok.body.json }
     }
 
+    /// The sessions in a place and under it (spec 055): a place page's list.
+    func placeSessions(_ slug: String) -> Resource<SessionsPayload> {
+        resource("place/\(slug)/sessions") { [auth] in
+            try await auth.client.listSessions(query: .init(place: slug)).ok.body.json
+        }
+    }
+
+    /// What a place's sessions play, best first, with who plays each (spec 062).
+    func placeTunes(_ slug: String) -> Resource<PlaceTunesPayload> {
+        resource("place/\(slug)/tunes") { [auth] in
+            try await auth.client.getPlaceTunes(path: .init(slug: slug), query: .init(limit: 1000, detail: .sessions)).ok.body.json
+        }
+    }
+
     var myTunes: Resource<MyTunesPayload> {
         resource("my-tunes") { [auth] in try await auth.client.getMyTunes().ok.body.json }
     }

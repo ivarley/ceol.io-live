@@ -1,0 +1,3473 @@
+{
+  "min_logged_nights": 5,
+  "place": {
+    "area": "Texas",
+    "children": [],
+    "country": "United States",
+    "kind": "place",
+    "name": "Austin",
+    "parent": {
+      "name": "Texas",
+      "slug": "texas"
+    },
+    "place_id": 1,
+    "slug": "austin"
+  },
+  "sessions": [
+    {
+      "kind": "session",
+      "logged_nights": 14,
+      "name": "Mueller Session",
+      "path": "austin/mueller",
+      "scored": true,
+      "town": "austin"
+    },
+    {
+      "kind": "session",
+      "logged_nights": 7,
+      "name": "Downtown Session",
+      "path": "austin/downtown",
+      "scored": true,
+      "town": "austin"
+    },
+    {
+      "kind": "festival",
+      "logged_nights": 7,
+      "name": "Hill Country Trad Fest 2026",
+      "path": "hill-country-fest/2026",
+      "scored": true,
+      "town": "austin"
+    },
+    {
+      "kind": "session",
+      "logged_nights": 0,
+      "name": "Barton Springs Session",
+      "path": "austin/barton-springs",
+      "scored": false,
+      "town": "austin"
+    },
+    {
+      "kind": "session",
+      "logged_nights": 0,
+      "name": "Hyde Park Session",
+      "path": "austin/hyde-park",
+      "scored": false,
+      "town": "austin"
+    },
+    {
+      "kind": "session",
+      "logged_nights": 0,
+      "name": "Riverside Session",
+      "path": "austin/riverside",
+      "scored": false,
+      "town": "austin"
+    }
+  ],
+  "success": true,
+  "total_tunes": 193,
+  "tunes": [
+    {
+      "by_session": [
+        {
+          "nights": 3,
+          "path": "hill-country-fest/2026",
+          "share": 0.4286
+        },
+        {
+          "nights": 2,
+          "path": "austin/downtown",
+          "share": 0.2857
+        },
+        {
+          "nights": 4,
+          "path": "austin/mueller",
+          "share": 0.2857
+        }
+      ],
+      "name": "Drowsy Maggie",
+      "nights": 9,
+      "plays": 9,
+      "score": 1.0,
+      "sessions": 3,
+      "tune_id": 27,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 3,
+          "path": "hill-country-fest/2026",
+          "share": 0.4286
+        },
+        {
+          "nights": 2,
+          "path": "austin/downtown",
+          "share": 0.2857
+        },
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Kesh, The",
+      "nights": 7,
+      "plays": 7,
+      "score": 0.8572,
+      "sessions": 3,
+      "tune_id": 55,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 3,
+          "path": "austin/downtown",
+          "share": 0.4286
+        },
+        {
+          "nights": 3,
+          "path": "austin/mueller",
+          "share": 0.2143
+        },
+        {
+          "nights": 1,
+          "path": "hill-country-fest/2026",
+          "share": 0.1429
+        }
+      ],
+      "name": "Mason's Apron, The",
+      "nights": 7,
+      "plays": 7,
+      "score": 0.7858,
+      "sessions": 3,
+      "tune_id": 74,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/downtown",
+          "share": 0.2857
+        },
+        {
+          "nights": 2,
+          "path": "hill-country-fest/2026",
+          "share": 0.2857
+        },
+        {
+          "nights": 3,
+          "path": "austin/mueller",
+          "share": 0.2143
+        }
+      ],
+      "name": "Cooley's",
+      "nights": 7,
+      "plays": 7,
+      "score": 0.7857,
+      "sessions": 3,
+      "tune_id": 1,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "hill-country-fest/2026",
+          "share": 0.2857
+        },
+        {
+          "nights": 3,
+          "path": "austin/mueller",
+          "share": 0.2143
+        },
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        }
+      ],
+      "name": "Wind That Shakes The Barley, The",
+      "nights": 6,
+      "plays": 6,
+      "score": 0.6429,
+      "sessions": 3,
+      "tune_id": 116,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "hill-country-fest/2026",
+          "share": 0.2857
+        },
+        {
+          "nights": 3,
+          "path": "austin/mueller",
+          "share": 0.2143
+        }
+      ],
+      "name": "Toss The Feathers",
+      "nights": 5,
+      "plays": 5,
+      "score": 0.5,
+      "sessions": 2,
+      "tune_id": 138,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "hill-country-fest/2026",
+          "share": 0.1429
+        }
+      ],
+      "name": "Bucks Of Oranmore, The",
+      "nights": 4,
+      "plays": 4,
+      "score": 0.4287,
+      "sessions": 3,
+      "tune_id": 2,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "hill-country-fest/2026",
+          "share": 0.1429
+        }
+      ],
+      "name": "Kid On The Mountain, The",
+      "nights": 4,
+      "plays": 4,
+      "score": 0.4287,
+      "sessions": 3,
+      "tune_id": 52,
+      "type": "Slip Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "hill-country-fest/2026",
+          "share": 0.1429
+        }
+      ],
+      "name": "Lark In The Morning, The",
+      "nights": 4,
+      "plays": 4,
+      "score": 0.4287,
+      "sessions": 3,
+      "tune_id": 62,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "hill-country-fest/2026",
+          "share": 0.1429
+        }
+      ],
+      "name": "Rights Of Man, The",
+      "nights": 4,
+      "plays": 4,
+      "score": 0.4287,
+      "sessions": 3,
+      "tune_id": 83,
+      "type": "Hornpipe"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "hill-country-fest/2026",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Boys Of Bluehill, The",
+      "nights": 3,
+      "plays": 3,
+      "score": 0.3572,
+      "sessions": 3,
+      "tune_id": 651,
+      "type": "Hornpipe"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "hill-country-fest/2026",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Butterfly, The",
+      "nights": 3,
+      "plays": 3,
+      "score": 0.3572,
+      "sessions": 3,
+      "tune_id": 10,
+      "type": "Slip Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "hill-country-fest/2026",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "King Of The Fairies",
+      "nights": 3,
+      "plays": 3,
+      "score": 0.3572,
+      "sessions": 3,
+      "tune_id": 475,
+      "type": "Hornpipe"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "hill-country-fest/2026",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Out On The Ocean",
+      "nights": 3,
+      "plays": 3,
+      "score": 0.3572,
+      "sessions": 3,
+      "tune_id": 108,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 3,
+          "path": "austin/mueller",
+          "share": 0.2143
+        },
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        }
+      ],
+      "name": "Banshee, The",
+      "nights": 4,
+      "plays": 4,
+      "score": 0.3572,
+      "sessions": 2,
+      "tune_id": 8,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 3,
+          "path": "austin/mueller",
+          "share": 0.2143
+        },
+        {
+          "nights": 1,
+          "path": "hill-country-fest/2026",
+          "share": 0.1429
+        }
+      ],
+      "name": "John Ryan's",
+      "nights": 4,
+      "plays": 4,
+      "score": 0.3572,
+      "sessions": 2,
+      "tune_id": 441,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 3,
+          "path": "austin/mueller",
+          "share": 0.2143
+        },
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        }
+      ],
+      "name": "Silver Spear, The",
+      "nights": 4,
+      "plays": 5,
+      "score": 0.3572,
+      "sessions": 2,
+      "tune_id": 182,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "A Fig For A Kiss",
+      "nights": 3,
+      "plays": 3,
+      "score": 0.2858,
+      "sessions": 2,
+      "tune_id": 750,
+      "type": "Slip Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Banish Misfortune",
+      "nights": 3,
+      "plays": 3,
+      "score": 0.2858,
+      "sessions": 2,
+      "tune_id": 9,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "hill-country-fest/2026",
+          "share": 0.1429
+        }
+      ],
+      "name": "Bear Dance, The",
+      "nights": 3,
+      "plays": 3,
+      "score": 0.2858,
+      "sessions": 2,
+      "tune_id": 4195,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Castle Kelly",
+      "nights": 3,
+      "plays": 3,
+      "score": 0.2858,
+      "sessions": 2,
+      "tune_id": 21,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Good Natured Man, The",
+      "nights": 3,
+      "plays": 3,
+      "score": 0.2858,
+      "sessions": 2,
+      "tune_id": 312,
+      "type": "Hornpipe"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Maid Behind The Bar, The",
+      "nights": 3,
+      "plays": 3,
+      "score": 0.2858,
+      "sessions": 2,
+      "tune_id": 64,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "hill-country-fest/2026",
+          "share": 0.1429
+        }
+      ],
+      "name": "Merrily Kiss The Quaker",
+      "nights": 3,
+      "plays": 5,
+      "score": 0.2858,
+      "sessions": 2,
+      "tune_id": 70,
+      "type": "Slide"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Moll Roe",
+      "nights": 3,
+      "plays": 3,
+      "score": 0.2858,
+      "sessions": 2,
+      "tune_id": 527,
+      "type": "Slip Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "hill-country-fest/2026",
+          "share": 0.1429
+        }
+      ],
+      "name": "Morrison's",
+      "nights": 3,
+      "plays": 3,
+      "score": 0.2858,
+      "sessions": 2,
+      "tune_id": 71,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Musical Priest, The",
+      "nights": 3,
+      "plays": 3,
+      "score": 0.2858,
+      "sessions": 2,
+      "tune_id": 73,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Calliope House",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 15,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Castle, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 273,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Cliffs Of Moher, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 12,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Congress, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 208,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Connaughtman's Rambles, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 19,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Connie The Soldier",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 373,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Creel Of Turf, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 537,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Fisher's",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 872,
+      "type": "Hornpipe"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Hag At The Churn, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 829,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Jump At The Sun",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 736,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Lanigan's Ball",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 264,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Lisnagun, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 3842,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Little Beggarman, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 566,
+      "type": "Hornpipe"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Meelick Team, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 1511,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Miss McLeod's",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 75,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Mountain Road, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 68,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Paddy Ryan's Dream",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 79,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Princess Royal, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 905,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Saint Anne's",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 103,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Star Of Munster, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 197,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Swallow's Tail, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 105,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "hill-country-fest/2026",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Swallowtail, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 106,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/downtown",
+          "share": 0.1429
+        },
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Tam Lin",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.2143,
+      "sessions": 2,
+      "tune_id": 248,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 3,
+          "path": "austin/mueller",
+          "share": 0.2143
+        }
+      ],
+      "name": "Ballydesmond, The",
+      "nights": 3,
+      "plays": 3,
+      "score": 0.2143,
+      "sessions": 1,
+      "tune_id": 238,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Black Rogue, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.1429,
+      "sessions": 1,
+      "tune_id": 1076,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Dálaigh's",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.1429,
+      "sessions": 1,
+      "tune_id": 1426,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Green Cottage, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.1429,
+      "sessions": 1,
+      "tune_id": 559,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Ievan Polkka",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.1429,
+      "sessions": 1,
+      "tune_id": 418,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Jenny Lind",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.1429,
+      "sessions": 1,
+      "tune_id": 4883,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Killavil, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.1429,
+      "sessions": 1,
+      "tune_id": 667,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Kylebrack Rambler, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.1429,
+      "sessions": 1,
+      "tune_id": 361,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Merry Blacksmith, The",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.1429,
+      "sessions": 1,
+      "tune_id": 72,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "My Darling Asleep",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.1429,
+      "sessions": 1,
+      "tune_id": 76,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Rakish Paddy",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.1429,
+      "sessions": 1,
+      "tune_id": 86,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 2,
+          "path": "austin/mueller",
+          "share": 0.1429
+        }
+      ],
+      "name": "Ray's Classic",
+      "nights": 2,
+      "plays": 2,
+      "score": 0.1429,
+      "sessions": 1,
+      "tune_id": 6170,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Ballyhoura Mountains, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 2772,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Baltimore Salute, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 2192,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Banks Of Lough Gowna, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 775,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Beare Island",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 696,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Bedford Cross",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 7444,
+      "type": "Slide"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Biddy Martin's",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1818,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Boys On The Hilltop, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1197,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Captain O'Kane",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 858,
+      "type": "Waltz"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Catharsis",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 703,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Chapel Bell, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 5405,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Chief O'Neill's Favorite",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 13,
+      "type": "Hornpipe"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Christmas Eve",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 440,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Coen's Memories",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 558,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Condon's Frolics",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1244,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Corney Is Coming",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 943,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Cutting Bracken",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 647,
+      "type": "Strathspey"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Din Tarrant's",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 4365,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Dinkey's",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 24,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Down The Broom",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 514,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Drag Her Round The Road",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1148,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Farewell To Ireland",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 33,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Father Kelly",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 791,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Fermoy Lasses, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 219,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Foxhunter, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 482,
+      "type": "Slip Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Franc A'Phoill",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 31,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Fred Finn's",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 452,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Frost Is All Over, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 448,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Gallagher's Frolics",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 160,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Galway Rambler, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 634,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Garrett Barry's",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 544,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Ger The Rigger",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1367,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Girl Of The House, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1214,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Gladstone, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1744,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Glen Of Aherlow, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 496,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Going To The Well For Water",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 455,
+      "type": "Slide"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Golden Eagle, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 974,
+      "type": "Hornpipe"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Greig's Pipes",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 605,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Humours Of Ennistymon, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 228,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Humours Of Glendart, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 45,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Hunter's House",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 472,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "I Ne'er Shall Wean Her",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 803,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Inisheer",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 211,
+      "type": "Waltz"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Jenny Picking Cockles",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1357,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Jim Keefe's",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1531,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Jimmy Ward's",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 793,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Johnny Leary's",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 15558,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Julia Delaney's",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 589,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Kitty's Rambles",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1843,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Laurel Tree, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 883,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Lord Moira's Welcome To Scotland",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 3262,
+      "type": "Strathspey"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Maggie's Pancakes",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1316,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Maids Of Mount Kisco, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 432,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Man Of The House, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 222,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Master Crowley's",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 281,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Maudabawn Chapel",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 302,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Maurice O'Keeffe's",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 10879,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Mist Covered Mountain, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 256,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Monaghan, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 67,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Morning Star, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 828,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Moving Cloud, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1091,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "New Mown Meadows, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 2706,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "New York, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1709,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Niel Gow's Lament For His Second Wife",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1892,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Off She Goes",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1133,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Orphan, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 217,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Otter's Holt, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 636,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Paddy Cronin's Slide",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 8362,
+      "type": "Slide"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Paddy O'Rafferty",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 741,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Paddy's Trip To Scotland",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1303,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Pigeon On The Gate, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 517,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Pull The Knife And Stick It Again",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 398,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Rambler, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 510,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Rambling Pitchfork, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 89,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Ridée Six Temps",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 5976,
+      "type": "Three-Two"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Rolling In The Ryegrass",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 87,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Rolling Waves, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 88,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Rolling Waves, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 515,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Seán Buí",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 235,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Sligo Maid, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 399,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Speed The Plough",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 901,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Sporting Paddy",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 430,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Spórt",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 870,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Swinging On The Gate",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 236,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Teahan's Favorite",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 2613,
+      "type": "Slide"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Thadelo's Slide",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1629,
+      "type": "Slide"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Ballyvourney Polka",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 3410,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Bank Of Ireland",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 320,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Bank Of Turf",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1819,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Blarney Pilgrim",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 5,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Blockers",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 274,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Boyne Hunt",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 142,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Cuil Aodha (Polka)",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1535,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Donegal Lass",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1497,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Earl's Chair",
+      "nights": 1,
+      "plays": 2,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 221,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Fly In The Porter",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 4225,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Four Courts",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 2278,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Galway Belle",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 679,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Green Mountain",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 166,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The High Reel",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 44,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Holly Bush (reel)",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1566,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Honeymoon",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 2064,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Humours Of Tulla",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 141,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Lady On The Island",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 938,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Lark's March",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 5867,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Limestone Rock",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1619,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Longford Collector",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 563,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Maids Of Mitchellstown",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 120,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The New House",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 2484,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The New Leaf",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 8695,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Old Bush",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1499,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Porthole Of The Kelp",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 263,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Sailor On The Rock",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 765,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Sailor's Bonnet",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 570,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Shetland Fiddler",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 97,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Skylark",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 632,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Spike Island Lasses",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 737,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Spotted Dog",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 3967,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Star Of Ireland",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 13367,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Tarbolton",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 560,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Thrashing Of The Oats",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 3115,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Torn Jacket",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 350,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Trip To Athlone",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1301,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "The Trip To Neenagh",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 831,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Tobin's Favorite",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 308,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Tolka, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1251,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Tom Sullivan's",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 1820,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Toureendarby",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 8895,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Trip To Pakistan, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 112,
+      "type": "Reel"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Tripping Up The Stairs",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 111,
+      "type": "Jig"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Walsh's",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 2105,
+      "type": "Polka"
+    },
+    {
+      "by_session": [
+        {
+          "nights": 1,
+          "path": "austin/mueller",
+          "share": 0.0714
+        }
+      ],
+      "name": "Woman Of The House, The",
+      "nights": 1,
+      "plays": 1,
+      "score": 0.0714,
+      "sessions": 1,
+      "tune_id": 321,
+      "type": "Reel"
+    }
+  ]
+}

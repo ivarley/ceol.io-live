@@ -236,9 +236,16 @@ A region page's heading lists its towns and metros as links (the `children` it a
 shows). The unscoped directory links each row's place name to its town page as now,
 and adds the region beside it ("Austin, Texas"), linked to the region page.
 
-The iOS app: a place page is out of scope here. The app gets the endpoints through the
-generated client when it wants them (they are not added to `native-surface.yaml` until
-an app screen uses them).
+The iOS app: BUILT 2026-12-29 (`ios/Ceol/Ceol/PlaceView.swift`, rules in
+`CeolKit/Sources/CeolLogic/PlaceTunesRules.swift`, `PlaceUITests`). A place has a screen
+with the same two tabs. It is reached from a long press on a session's row (not a tap on
+the town as on the web: the town's text took taps meant for the session), from a
+session's details, from a place's link (`/api/resolve` kind place), and from one place to the next (a
+region's towns, a town's region). The Tunes tab has the search, the type filter, a row
+that opens to "on 63% of nights" per session, and "Tune details" for the tune's sheet;
+it has no CSV link (the web and `/help/data` have it). `native-surface.yaml` gained
+`GET /api/places/{slug}/tunes` (`getPlaceTunes`), `?place=` on `listSessions`, and
+`place` (a `PlaceHeading`, with `children`) on the scoped directory.
 
 ## Cleanup
 
